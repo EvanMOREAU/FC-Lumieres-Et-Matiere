@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% block page %}contact{% endblock %}
+{% block title %}Contact — {{ marque.nom }}{% endblock %}
+{% block description %}Écrire à l'artiste de {{ marque.nom }} : question, acquisition d'une œuvre, visite de l'atelier.{% endblock %}
+
+{% block body %}
+  <section class="section" style="padding-top:clamp(3rem,7vw,5.5rem)">
+    <div class="wrap duo" style="align-items:start">
+      <div>
+        <p class="eyebrow">Contact</p>
+        <h1>Écrire à l'artiste</h1>
+        <p class="lead">Une question sur une œuvre, une envie d'acquisition, une visite à l'atelier : je lis et réponds moi-même à chaque message.</p>
+
+        {% if oeuvre %}
+          <a class="carte rappel-oeuvre" href="{{ path('oeuvre', { slug: oeuvre.slug }) }}">
+            <div class="cadre{% if oeuvre.estRonde %} is-rond{% endif %}">{{ include('partials/_art.html.twig', { o: oeuvre, libre: true, style: 'aspect-ratio:1' }) }}</div>
+            <div><span class="carte-sous" style="margin:0">Œuvre concernée</span><span class="carte-titre">{{ oeuvre.titre }}</span>
+            <span class="carte-sous">{{ oeuvre|dims }}{% if oeuvre.estDisponible and oeuvre.prix %} · {{ oeuvre.prix|prix }}{% endif %}</span></div>
+          </a>
+        {% endif %}
+
+        <ul class="liste-fine">
+          <li><b>@</b><span>{{ marque.email }}</span></li>
+          <li><b>◎</b><span>Atelier sur rendez-vous — {{ marque.atelier }}</span></li>
+          <li><b>✦</b><span>Réponse sous 2 à 3 jours</span></li>
+        </ul>
+        <p class="eyebrow" style="margin-top:2rem">Suivre l'atelier</p>
+        <div class="reseaux" style="margin-top:0">{{ include('partials/_reseaux.html.twig') }}</div>
+      </div>
+
+      <div id="formulaire">
+        {% if app.flashes('confirmation') is not empty %}
+          <div class="confirmation is-visible" role="status" tabindex="-1" data-focus>
+            <p class="h3" style="font-family:var(--serif);margin:0 0 .4rem">Merci pour votre message.</p>
+            <p class="doux" style="margin:0">Je vous réponds personnellement sous 2 à 3 jours.</p>
+          </div>
+        {% else %}
+          {{ form_start(form) }}
+            {{ form_rest(form) }}
+            <div><button class="btn" type="submit">Envoyer</button></div>
+          {{ form_end(form) }}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

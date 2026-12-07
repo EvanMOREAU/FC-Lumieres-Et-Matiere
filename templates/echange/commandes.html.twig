@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+{% block page %}commandes{% endblock %}
+{% block title %}Créations sur commande — {{ marque.nom }}{% endblock %}
+{% block description %}Une œuvre en résine pensée pour votre lieu, vos couleurs et vos souvenirs : le déroulement d'une création sur commande.{% endblock %}
+
+{% block body %}
+  <section class="section" style="padding-top:clamp(3rem,7vw,5.5rem)">
+    <div class="wrap duo">
+      <div>
+        <p class="eyebrow">Créations sur commande</p>
+        <h1>Une œuvre pensée pour votre lumière</h1>
+        <p class="lead">Les couleurs d'une pièce, le souvenir d'une plage, les galets ramassés en vacances, les dimensions exactes d'un mur : chaque commande commence par une conversation.</p>
+        <a class="btn" href="#demande">Décrire mon projet</a>
+      </div>
+      {% if exemple %}
+      <div class="reveal">
+        <div class="cadre cadre--or">{{ include('partials/_art.html.twig', { o: exemple, label: exemple.titre ~ ', œuvre réalisée sur commande' }) }}</div>
+        <p class="carte-sous" style="margin-top:1rem">« {{ exemple.titre }} », réalisée sur commande.{% if ebauche %} <span class="tag-exemple">exemple</span>{% endif %}</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="section section--sable" aria-labelledby="titre-deroulement">
+    <div class="wrap">
+      <div class="section-tete">
+        <p class="eyebrow">Le déroulement</p>
+        <h2 id="titre-deroulement">Quatre temps, sans surprise</h2>
+      </div>
+      <ol class="pas">
+        <li class="reveal"><h3>La rencontre</h3><p>Vous me parlez de votre lieu, de vos couleurs, de ce que vous aimeriez ressentir. Photos de la pièce bienvenues.</p></li>
+        <li class="reveal" data-delay="1"><h3>L'esquisse</h3><p>Je vous propose une esquisse, une palette et des échantillons de matière, avec un devis précis.</p></li>
+        <li class="reveal" data-delay="2"><h3>La création</h3><p>Trois à six semaines à l'atelier. Je partage des photos des étapes clés.</p></li>
+        <li class="reveal" data-delay="3"><h3>La remise</h3><p>Livraison soignée ou installation, avec certificat d'authenticité.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-realisees">
+    <div class="wrap">
+      <div class="section-tete">
+        <p class="eyebrow">Déjà réalisées</p>
+        <h2 id="titre-realisees">Elles ont commencé par une conversation</h2>
+      </div>
+      <div class="mur-galerie" style="padding-bottom:0">
+        {% for o in realisees %}{{ include('partials/_carte.html.twig', { o: o }) }}{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--nacre-clair" id="demande" aria-labelledby="titre-demande">
+    <div class="wrap wrap--etroit">
+      <div class="section-tete">
+        <p class="eyebrow">Votre projet</p>
+        <h2 id="titre-demande">Parlez-moi de votre lieu</h2>
+        <p class="doux">Rien n'est engageant : je vous réponds personnellement sous quelques jours.</p>
+      </div>
+      {% if app.flashes('confirmation') is not empty %}
+        <div class="confirmation is-visible" role="status" tabindex="-1" data-focus>
+          <p class="h3" style="font-family:var(--serif);margin:0 0 .4rem">Merci, votre projet est bien parti.</p>
+          <p class="doux" style="margin:0">Je vous réponds personnellement sous quelques jours.</p>
+        </div>
+      {% else %}
+        {{ form_start(form) }}
+          {{ form_rest(form) }}
+          <div class="champ--large"><button class="btn" type="submit">Envoyer ma demande</button></div>
+        {{ form_end(form) }}
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

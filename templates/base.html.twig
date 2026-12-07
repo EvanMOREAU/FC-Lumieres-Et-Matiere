@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ marque.nom }} — {{ marque.accroche }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ marque.nom }}, art fluide contemporain : œuvres originales en résine et matières, créées en Normandie.{% endblock %}">
+  <meta name="theme-color" content="#f7efe4">
+  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('styles/site.css') }}">
+  {% block stylesheets %}{% endblock %}
+  <script>window.FC = { oeuvres: {{ fc_oeuvres_json() }} };</script>
+  <script src="{{ asset('js/site.js') }}" defer></script>
+  {% block javascripts %}
+    {% block importmap %}{{ importmap('app') }}{% endblock %}
+  {% endblock %}
+</head>
+<body data-page="{% block page %}{% endblock %}"{% block body_attr %}{% endblock %}>
+
+{{ include('partials/_header.html.twig', { page: block('page') }) }}
+
+<main id="contenu">
+{% block body %}{% endblock %}
+</main>
+
+{% block apres_main %}{% endblock %}
+
+{{ include('partials/_footer.html.twig') }}
+</body>
+</html>

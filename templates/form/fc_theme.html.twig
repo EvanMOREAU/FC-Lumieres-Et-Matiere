@@ -1,0 +1,19 @@
+{# Thème de formulaire aux classes de la maquette : .champ > label + champ + erreurs #}
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+  {% set row_attr = row_attr|merge({ class: (row_attr.class ?? 'champ') }) %}
+  <div{% with { attr: row_attr } %}{{ block('attributes') }}{% endwith %}>
+    {{ form_label(form) }}
+    {{ form_widget(form, { attr: errors|length ? attr|merge({ 'aria-invalid': 'true' }) : attr }) }}
+    {{ form_errors(form) }}
+  </div>
+{% endblock %}
+
+{% block hidden_row %}{{ form_widget(form) }}{% endblock %}
+
+{% block form_errors %}
+  {% if errors|length > 0 %}
+    <ul class="champ-erreurs">{% for e in errors %}<li>{{ e.message }}</li>{% endfor %}</ul>
+  {% endif %}
+{% endblock %}

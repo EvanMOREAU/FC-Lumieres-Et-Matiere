@@ -1,0 +1,39 @@
+{% set nav = [
+  { route: 'galeries', label: 'Galeries', key: 'galeries' },
+  { route: 'artiste', label: "L'artiste", key: 'artiste' },
+  { route: 'atelier', label: "L'atelier", key: 'atelier' },
+  { route: 'expositions', label: 'Expositions', key: 'expositions' },
+  { route: 'contact', label: 'Contact', key: 'contact' },
+] %}
+{% macro lien(n, page) %}<a href="{{ path(n.route) }}"{% if n.key == page %} aria-current="page"{% endif %}>{{ n.label }}</a>{% endmacro %}
+
+<a class="skip" href="#contenu">Aller au contenu</a>
+{% if ebauche %}<div class="ruban-exemple">Ébauche — textes entre [crochets], prix et visuels sont des exemples</div>{% endif %}
+<header class="site-header" id="haut">
+  {{ include('partials/_marque.html.twig') }}
+  <nav class="nav-main" aria-label="Navigation principale">
+    <ul>{% for n in nav %}<li>{{ _self.lien(n, page) }}</li>{% endfor %}</ul>
+  </nav>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="rideau">
+    <span class="libelle">Menu</span><span class="barres" aria-hidden="true"></span>
+  </button>
+</header>
+<div class="rideau" id="rideau" aria-hidden="true">
+  <nav aria-label="Menu">
+    <ol>
+      <li><a href="{{ path('accueil') }}"{% if page == 'accueil' %} aria-current="page"{% endif %}>Accueil</a></li>
+      {% for n in nav %}<li>{{ _self.lien(n, page) }}</li>{% endfor %}
+    </ol>
+  </nav>
+  <div class="rideau-liens">
+    <a href="{{ path('galerie', { regard: 'disponible' }) }}">Œuvres disponibles</a>
+    <a href="{{ path('prive') }}">Collections privées</a>
+    <a href="{{ path('commandes') }}">Créations sur commande</a>
+  </div>
+  <div class="rideau-pied">
+    <a href="{{ marque.reseaux.instagram }}">Instagram</a>
+    <a href="{{ marque.reseaux.facebook }}">Facebook</a>
+    <a href="{{ marque.reseaux.pinterest }}">Pinterest</a>
+  </div>
+</div>
+<div class="fil-progression" aria-hidden="true"><span></span></div>

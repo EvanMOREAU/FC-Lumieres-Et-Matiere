@@ -1,0 +1,4 @@
+{# Emplacement d'un visuel d'œuvre : photo réelle si elle existe, sinon visuel génératif (rempli par site.js).
+   Paramètres : o (Oeuvre), vue ('ensemble'|'detail'), label, libre (bool), style #}
+{% set vue = vue|default('ensemble') %}
+<div class="art" data-art="{{ o.slug }}"{% if vue != 'ensemble' %} data-vue="{{ vue }}"{% endif %}{% if libre|default(false) %} data-libre{% endif %}{% if style|default(false) %} style="{{ style }}"{% endif %} role="img" aria-label="{{ label|default(o.titre ~ (o.photo(vue) ? '' : ' — visuel d\'exemple')) }}"></div>

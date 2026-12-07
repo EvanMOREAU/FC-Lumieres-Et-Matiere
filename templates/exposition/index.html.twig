@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{% block page %}expositions{% endblock %}
+{% block title %}Prochaines expositions — {{ marque.nom }}{% endblock %}
+{% block description %}Où voir les œuvres de {{ marque.nom }} : expositions, salons et portes ouvertes de l'atelier.{% endblock %}
+
+{% block body %}
+  <header class="page-tete">
+    <div class="wrap">
+      <p class="eyebrow">Prochaines expositions</p>
+      <h1>Voir les œuvres en vrai</h1>
+      <p class="lead doux">Aucune photographie ne remplace la résine sous une vraie lumière. Voici où me retrouver.{% if ebauche %} <span class="tag-exemple">dates et lieux à compléter</span>{% endif %}</p>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      {% if expositions is empty %}
+        <p class="vide">Pas de date annoncée pour le moment. Inscrivez-vous à la lettre de l'atelier pour être prévenu.</p>
+      {% else %}
+      <ol class="expos">
+        {% for e in expositions %}
+          {% if e.surUnJour %}
+            {% set periode = e.debut|format_date(pattern: 'd MMMM y', locale: 'fr') %}
+          {% else %}
+            {% set periode = 'Du ' ~ e.debut|format_date(pattern: e.memeMois ? 'd' : 'd MMMM', locale: 'fr') ~ ' au ' ~ e.fin|format_date(pattern: 'd MMMM y', locale: 'fr') %}
+          {% endif %}
+          <li class="expo reveal">
+            <div class="date-grande"><span class="jour">{{ e.debut|date('j') }}</span><span class="mois">{{ e.debut|format_date(pattern: 'MMMM y', locale: 'fr') }}</span></div>
+            <div>
+              <h2>{{ e.titre }}</h2>
+              <p class="lieu">{{ e.lieu }}</p>
+              <p>{{ periode }}. {{ e.note }}</p>
+              <div class="actions">
+                <a class="lien" href="{{ path('exposition_ics', { id: e.id }) }}">Ajouter à mon agenda <span class="fleche">→</span></a>
+                <a class="lien" href="{{ path('contact', { objet: 'visite' }) }}">Prévenir de ma venue <span class="fleche">→</span></a>
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="section section--sable centre">
+    <div class="wrap wrap--etroit">
+      <p class="eyebrow centre">Ne rien manquer</p>
+      <h2>Être prévenu des prochaines dates</h2>
+      <p class="doux">Inscrivez-vous à la <a href="#lettre">lettre de l'atelier</a>, en bas de cette page, ou suivez l'atelier sur Instagram.</p>
+    </div>
+  </section>
+{% endblock %}

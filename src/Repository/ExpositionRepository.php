@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Repository;
+
+use App\Entity\Exposition;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+/** @extends ServiceEntityRepository<Exposition> */
+class ExpositionRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Exposition::class);
+    }
+
+    /** @return Exposition[] expositions en cours ou à venir */
+    public function findAVenir(): array
+    {
+        return $this->createQueryBuilder('e')
+            ->where('e.fin >= :aujourdhui')->setParameter('aujourdhui', new \DateTimeImmutable('today'), 'date_immutable')
+            ->orderBy('e.debut', 'ASC')
+            ->getQuery()->getResult();
+    }
+
+    public function findProchaine(): ?Exposition
+    {
+        return $this->findAVenir()[0] ?? null;
+    }
+}

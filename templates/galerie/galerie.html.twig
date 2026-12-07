@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+{% block page %}galeries{% endblock %}
+{% set titre_page = salle ? salle.nom : (dispo ? 'Œuvres disponibles' : 'La galerie') %}
+{% block title %}{{ titre_page }} — {{ marque.nom }}{% endblock %}
+{% block description %}Toutes les œuvres de {{ marque.nom }}, par salle et par disponibilité.{% endblock %}
+
+{% block body %}
+  {% set n = visibles|length %}
+  {# Les textes d'en-tête sont aussi relus par galerie.js lors d'un changement de filtre #}
+  <div id="galerie" hidden
+       data-texte-tout="Les œuvres disponibles d'abord, puis celles qui ont déjà rejoint une collection privée."
+       data-texte-dispo="Les œuvres qui attendent encore leur mur, chacune unique et accompagnée de son certificat d'authenticité."
+       data-url="{{ path('galerie') }}"
+       data-salles="{{ salles|map(s => { id: s.slug, nom: s.nom, accroche: s.accroche, intro: s.intro })|json_encode }}"></div>
+
+  <header class="page-tete page-tete--compacte">
+    <div class="wrap">
+      <p class="eyebrow"><a href="{{ path('galeries') }}">Les galeries</a></p>
+      <h1 id="tete-titre">{{ salle ? salle.nom : (dispo ? 'Œuvres disponibles' : 'Toutes les œuvres') }}</h1>
+      <p class="lead doux" id="tete-texte">{{ salle ? salle.accroche : (dispo ? "Les œuvres qui attendent encore leur mur, chacune unique et accompagnée de son certificat d'authenticité." : "Les œuvres disponibles d'abord, puis celles qui ont déjà rejoint une collection privée.") }}</p>
+    </div>
+  </header>
+
+  <div class="reglages">
+    <div class="wrap reglages-inner">
+      <div class="puces" role="group" aria-label="Choisir une salle" id="puces">
+        <a class="puce" data-salle="tout" href="{{ path('galerie', dispo ? { regard: 'disponible' } : {}) }}"{% if not salle %} aria-current="true"{% endif %}>Toutes les salles</a>
+        {% for s in salles %}
+          <a class="puce" data-salle="{{ s.slug }}" href="{{ path('galerie', { salle: s.slug }|merge(dispo ? { regard: 'disponible' } : {})) }}"{% if salle == s %} aria-current="true"{% endif %}>{{ s.nom }}</a>
+        {% endfor %}
+      </div>
+      <div class="regard" role="group" aria-label="Afficher" id="regard">
+        <a class="regard-choix" data-regard="tout" href="{{ path('galerie', salle ? { salle: salle.slug } : {}) }}"{% if not dispo %} aria-current="true"{% endif %}>Toutes</a>
+        <a class="regard-choix" data-regard="disponible" href="{{ path('galerie', (salle ? { salle: salle.slug } : {})|merge({ regard: 'disponible' })) }}"{% if dispo %} aria-current="true"{% endif %}>Disponibles</a>
+        <a href="{{ path('prive') }}">Collections privées →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="salle-intro" id="salle-intro">
+      {% if salle %}<p class="doux" style="margin:0">{{ salle.intro }}</p>{% endif %}
+      <p class="compte" style="margin:0">{{ n }} œuvre{{ n > 1 ? 's' }}</p>
+    </div>
+    <div class="mur-galerie" id="mur-galerie">
+      {% for o in oeuvres %}{{ include('partials/_carte.html.twig', { o: o, cache: o.slug not in visibles }) }}{% endfor %}
+    </div>
+    <p class="vide" id="vide"{% if n > 0 %} hidden{% endif %}>Aucune œuvre disponible dans cette salle pour l'instant.<br><a class="lien" href="{{ path('commandes') }}">Imaginer une création sur commande <span class="fleche">→</span></a></p>
+  </div>
+{% endblock %}
+
+{% block javascripts %}
+  {{ parent() }}
+  <script src="{{ asset('js/galerie.js') }}" defer></script>
+{% endblock %}

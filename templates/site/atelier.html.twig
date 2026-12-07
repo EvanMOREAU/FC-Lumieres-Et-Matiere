@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+{% block page %}atelier{% endblock %}
+{% block title %}Les secrets de l'atelier — {{ marque.nom }}{% endblock %}
+{% block description %}Les matières et les étapes de création d'une œuvre en résine, de la planche nue au dernier reflet.{% endblock %}
+
+{% block body %}
+  <header class="page-tete">
+    <div class="wrap">
+      <p class="eyebrow">Dans les secrets de mon atelier</p>
+      <h1>La matière a son propre temps</h1>
+      <p class="lead doux">Une œuvre en résine ne se peint pas en un jour. Voici les matières que j'utilise, et le chemin que suit chaque tableau, de la planche nue au dernier reflet.</p>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top:0" aria-label="Vidéo">
+    <div class="wrap">
+      <div class="photo-a-fournir reveal" style="aspect-ratio:16/9">
+        <strong>Vidéo à fournir</strong>
+        Une coulée de résine filmée en 60 à 90 secondes, sans musique imposée
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--nacre-clair" aria-labelledby="titre-matieres">
+    <div class="wrap">
+      <div class="fil-v"></div>
+      <div class="section-tete">
+        <p class="eyebrow">Les matières</p>
+        <h2 id="titre-matieres">Ce qui compose une œuvre</h2>
+        <p class="doux">Une photographie en gros plan pour chaque matière, prise à l'atelier.</p>
+      </div>
+      <div class="matieres">
+        <div class="matiere reveal"><div class="photo-a-fournir rond" style="margin-bottom:1.1rem"><strong>Photo</strong>Résine</div><h3>Résine époxy</h3><p>Transparente, profonde, brillante. Elle donne l'effet d'eau et protège tout ce qu'elle recouvre.</p></div>
+        <div class="matiere reveal" data-delay="1"><div class="photo-a-fournir rond" style="margin-bottom:1.1rem"><strong>Photo</strong>Pigments</div><h3>Pigments</h3><p>Nacrés, métalliques ou translucides, mélangés à la main pour chaque coulée.</p></div>
+        <div class="matiere reveal" data-delay="2"><div class="photo-a-fournir rond" style="margin-bottom:1.1rem"><strong>Photo</strong>Sable &amp; galets</div><h3>Sable &amp; galets</h3><p>Ramassés sur la côte, tamisés, séchés : un morceau réel de rivage dans l'œuvre.</p></div>
+        <div class="matiere reveal" data-delay="3"><div class="photo-a-fournir rond" style="margin-bottom:1.1rem"><strong>Photo</strong>Feuille d'or</div><h3>Feuille d'or</h3><p>Posée au pinceau entre deux couches. C'est elle qui fait naître le fil de lumière.</p></div>
+        <div class="matiere reveal"><div class="photo-a-fournir rond" style="margin-bottom:1.1rem"><strong>Photo</strong>Cristaux</div><h3>Cristaux</h3><p>Quartz et éclats minéraux pour la collection Minéral, sertis dans la résine.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-etapes">
+    <div class="wrap duo" style="align-items:start">
+      <div class="etapes-tete">
+        <p class="eyebrow">Les étapes</p>
+        <h2 id="titre-etapes">De la planche nue au dernier reflet</h2>
+        <p class="doux">Plusieurs semaines par œuvre, selon le format et le nombre de coulées. [Durées à confirmer par l'artiste.]</p>
+      </div>
+      <ol class="etapes">
+        <li class="reveal"><div><span class="temps">Étape 1</span><h3>L'esquisse et le support</h3><p>Choix du panneau, ponçage, sous-couche. Les grandes lignes sont posées : où sera l'écume, où sera le sable.</p><div class="photo-a-fournir"><strong>Photo à fournir</strong>Le panneau esquissé</div></div></li>
+        <li class="reveal"><div><span class="temps">Étape 2</span><h3>Le fond et les reliefs</h3><p>Sable, galets et pâtes texturées sont fixés. Ils donnent au tableau sa profondeur physique.</p><div class="photo-a-fournir"><strong>Photo à fournir</strong>Les reliefs avant la résine</div></div></li>
+        <li class="reveal"><div><span class="temps">Étape 3</span><h3>Les coulées</h3><p>La résine pigmentée est coulée en plusieurs couches. La chaleur fait éclore les cellules d'écume. Chaque couche sèche plusieurs jours.</p><div class="photo-a-fournir"><strong>Photo à fournir</strong>Une coulée en cours</div></div></li>
+        <li class="reveal"><div><span class="temps">Étape 4</span><h3>La feuille d'or</h3><p>Posée à la main, feuille par feuille, sur les lignes de partage des matières.</p><div class="photo-a-fournir"><strong>Photo à fournir</strong>La pose de la feuille d'or</div></div></li>
+        <li class="reveal"><div><span class="temps">Étape 5</span><h3>La coulée de finition</h3><p>Une dernière couche transparente donne l'effet miroir et la protection anti-UV.</p></div></li>
+        <li class="reveal"><div><span class="temps">Étape 6</span><h3>La signature</h3><p>Ponçage des chants, signature, photographie et certificat. L'œuvre est prête à partir.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--sable" aria-labelledby="titre-visite">
+    <div class="wrap duo">
+      <div>
+        <p class="eyebrow">Portes ouvertes</p>
+        <h2 id="titre-visite">Venir à l'atelier</h2>
+      </div>
+      <div>
+        <p class="lead">Quelques fois par an, l'atelier ouvre ses portes pour des démonstrations de coulée, en petits groupes.</p>
+        <a class="btn" href="{{ path('expositions') }}">Voir les prochaines dates</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

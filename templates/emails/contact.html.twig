@@ -1,0 +1,6 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+  <p><strong>{{ d.nom }}</strong> &lt;{{ d.email }}&gt;</p>
+  {% if oeuvre %}<p>Œuvre concernée : <strong>{{ oeuvre.titre }}</strong> ({{ oeuvre.statut.label }}{% if oeuvre.estDisponible and oeuvre.prix %}, {{ oeuvre.prix|prix }}{% endif %}) — <a href="{{ url('oeuvre', { slug: oeuvre.slug }) }}">voir la fiche</a></p>{% endif %}
+  <p style="white-space:pre-line;border-left:2px solid #A2804C;padding-left:1em">{{ d.message }}</p>
+{% endblock %}

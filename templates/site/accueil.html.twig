@@ -1,0 +1,136 @@
+{% extends 'base.html.twig' %}
+{% block page %}accueil{% endblock %}
+
+{% block body %}
+  {# 1. Le seuil : logo, phrase, et l'œuvre phare dès le premier écran #}
+  <section class="seuil centre">
+    <div class="seuil-logo reveal"><img src="{{ asset('images/logo.jpg') }}" alt="{{ marque.nom }} — {{ marque.accroche }}" width="108" height="108"></div>
+    <h1 class="reveal" data-delay="1">Là où la lumière rencontre la matière, <em>naît l'émotion.</em></h1>
+    <p class="sous reveal" data-delay="2"><span>Art fluide contemporain</span><span>Œuvres originales</span><span>Normandie</span></p>
+
+    {% if phare %}
+      <a class="seuil-oeuvre cadre cadre--or reveal" data-delay="2" href="{{ path('oeuvre', { slug: phare.slug }) }}" aria-label="Voir l'œuvre {{ phare.titre }}">
+        {{ include('partials/_art.html.twig', { o: phare }) }}
+      </a>
+      <p class="seuil-cartel reveal" data-delay="3">
+        <strong>{{ phare.titre }}</strong>
+        <span>{{ phare.technique }} · {{ phare|dims(false) }}</span>
+        <span class="statut statut--{{ phare.statut.value }}">{{ phare.statut.court }}</span>
+      </p>
+    {% endif %}
+
+    <div class="seuil-cta reveal" data-delay="3">
+      <a class="btn" href="{{ path('galeries') }}">Découvrir les collections</a>
+    </div>
+  </section>
+
+  {# 2. Intention #}
+  <section class="section">
+    <div class="wrap">
+      <div class="fil-v"></div>
+      <div class="intention">
+        <div class="reveal">
+          <p class="eyebrow">L'intention</p>
+        </div>
+        <div>
+          <p class="poeme reveal">Je peins la mer quand elle se retire, la pierre quand elle s'ouvre, le ciel quand il hésite. <em>La résine garde ces instants</em> et la lumière, chaque jour, les fait renaître autrement.</p>
+          <p class="signature reveal" data-delay="1">— {{ marque.signature }}</p>
+          <a class="lien reveal" data-delay="2" href="{{ path('artiste') }}">Rencontrer l'artiste <span class="fleche">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# 3. Les salles #}
+  <section class="section section--nacre-clair" aria-labelledby="titre-salles">
+    <div class="wrap">
+      <div class="fil-v"></div>
+      <div class="section-tete centre">
+        <p class="eyebrow centre">Les collections</p>
+        <h2 id="titre-salles">Découvrez mes univers artistiques</h2>
+        <p class="doux">Chaque collection est une salle de la galerie. Prenez le temps d'y entrer.</p>
+      </div>
+      <div class="salles">
+        {% for s in salles %}{{ include('partials/_salle.html.twig', { s: s, i: loop.index0 }) }}{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {# 4. Œuvres choisies #}
+  <section class="section" aria-labelledby="titre-choix">
+    <div class="wrap">
+      <div class="fil-v"></div>
+      <div class="section-tete">
+        <p class="eyebrow">Œuvres choisies</p>
+        <h2 id="titre-choix">Sur les murs en ce moment</h2>
+      </div>
+      <div class="accrochage">
+        {% for o in choisies %}{{ include('partials/_carte.html.twig', { o: o }) }}{% endfor %}
+      </div>
+      <p style="margin-top:3.5rem"><a class="lien" href="{{ path('galerie', { regard: 'disponible' }) }}">Toutes les œuvres disponibles <span class="fleche">→</span></a></p>
+    </div>
+  </section>
+
+  {# 5. Citation #}
+  <section class="section section--sable citation">
+    <div class="wrap">
+      <div class="fil fil--perle" style="max-width:420px;margin:0 auto"></div>
+      <blockquote class="reveal">Chaque œuvre est unique. La lumière en révèle chaque jour une nouvelle facette.</blockquote>
+      <div class="fil fil--perle" style="max-width:420px;margin:0 auto"></div>
+    </div>
+  </section>
+
+  {# 6. L'atelier #}
+  <section class="section" aria-labelledby="titre-atelier">
+    <div class="wrap">
+      <div class="fil-v"></div>
+      <div class="duo">
+        <div class="photo-a-fournir reveal" style="aspect-ratio:4/5">
+          <strong>Photo à fournir</strong>
+          Les mains de l'artiste pendant une coulée de résine
+        </div>
+        <div>
+          <p class="eyebrow">Dans les secrets de mon atelier</p>
+          <h2 id="titre-atelier">La matière a son propre temps</h2>
+          <p class="lead">Une œuvre en résine se construit en plusieurs coulées, sur plusieurs semaines. Le reste, c'est la chaleur, la gravité… et beaucoup de patience.</p>
+          <ul class="liste-fine">
+            <li><b>I</b><span>Le fond, le sable et les premiers reliefs</span></li>
+            <li><b>II</b><span>Les coulées de résine pigmentée, couche après couche</span></li>
+            <li><b>III</b><span>La feuille d'or, posée à la main, puis la coulée finale</span></li>
+          </ul>
+          <a class="lien" href="{{ path('atelier') }}">Entrer dans l'atelier <span class="fleche">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# 7. Prochaine exposition #}
+  {% if expo %}
+  <section class="section section--nacre-clair" style="padding-block:clamp(4rem,8vw,6.5rem)" aria-labelledby="titre-expo">
+    <div class="wrap">
+      <div class="expo-bloc reveal">
+        <div class="date-grande"><span class="jour">{{ expo.debut|date('j') }}</span><span class="mois">{{ expo.debut|format_date(pattern: 'MMMM y', locale: 'fr') }}</span></div>
+        <div>
+          <p class="eyebrow" style="margin-bottom:.6rem">Prochaine exposition</p>
+          <h2 id="titre-expo" class="h3" style="margin-bottom:.3rem">{{ expo.titre }}</h2>
+          <p class="doux" style="margin:0">{{ expo.lieu }}</p>
+        </div>
+        <a class="lien" href="{{ path('expositions') }}">Tout l'agenda <span class="fleche">→</span></a>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# 8. Commande #}
+  <section class="section" aria-labelledby="titre-commande">
+    <div class="wrap">
+      <div class="fil-v"></div>
+      <div class="section-tete centre" style="margin-bottom:0">
+        <p class="eyebrow centre">Créations sur commande</p>
+        <h2 id="titre-commande">Une œuvre pensée pour votre lumière</h2>
+        <p class="lead doux" style="margin-inline:auto">Les couleurs d'une pièce, le souvenir d'un rivage, les dimensions d'un mur : chaque commande commence par une conversation et finit par une œuvre unique.</p>
+        <a class="btn" href="{{ path('commandes') }}">Imaginer votre œuvre</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

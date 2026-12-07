@@ -1,0 +1,47 @@
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="pied-grille">
+      <div>
+        {{ include('partials/_marque.html.twig') }}
+        <p class="pied-texte">Œuvres originales en résine et matières.<br>Atelier : {{ marque.atelier }}</p>
+        <div class="reseaux">{{ include('partials/_reseaux.html.twig') }}</div>
+      </div>
+      <div>
+        <h4>Les galeries</h4>
+        <ul>
+          {% for s in fc_salles() %}<li><a href="{{ path('galerie', { salle: s.slug }) }}">{{ s.nom }}</a></li>{% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h4>Découvrir</h4>
+        <ul>
+          <li><a href="{{ path('galerie', { regard: 'disponible' }) }}">Œuvres disponibles</a></li>
+          <li><a href="{{ path('prive') }}">Collections privées</a></li>
+          <li><a href="{{ path('commandes') }}">Créations sur commande</a></li>
+          <li><a href="{{ path('artiste') }}">L'artiste</a></li>
+          <li><a href="{{ path('atelier') }}">Les secrets de l'atelier</a></li>
+          <li><a href="{{ path('expositions') }}">Prochaines expositions</a></li>
+        </ul>
+      </div>
+      <div id="lettre">
+        <h4>Lettre de l'atelier</h4>
+        <p>Nouvelles œuvres et expositions, quelques fois par an.</p>
+        {% set lettre_ok = app.flashes('lettre_ok') %}
+        {% set lettre_erreur = app.flashes('lettre_erreur') %}
+        <form class="lettre" method="post" action="{{ path('lettre') }}">
+          <label class="sr-only" for="lettre-email">Adresse e-mail</label>
+          <input id="lettre-email" name="email" type="email" placeholder="Votre adresse e-mail" required autocomplete="email">
+          <input type="hidden" name="_token" value="{{ csrf_token('lettre') }}" data-controller="csrf-protection">
+          <div class="champ-piege" aria-hidden="true"><label for="lettre-site">Ne pas remplir</label><input id="lettre-site" name="site_web" tabindex="-1" autocomplete="off"></div>
+          <button type="submit">S'inscrire</button>
+        </form>
+        {% for m in lettre_ok %}<p class="lettre-ok is-visible" role="status">{{ m }}</p>{% endfor %}
+        {% for m in lettre_erreur %}<p class="lettre-ok lettre-erreur is-visible" role="alert">{{ m }}</p>{% endfor %}
+      </div>
+    </div>
+    <div class="pied-bas">
+      <span>© {{ 'now'|date('Y') }} {{ marque.nom }} — {{ marque.accroche }}</span>
+      <span><a href="{{ path('mentions_legales') }}">Mentions légales</a> · <a href="{{ path('conditions_vente') }}">Conditions de vente</a> · <a href="{{ path('contact') }}">Contact</a></span>
+    </div>
+  </div>
+</footer>

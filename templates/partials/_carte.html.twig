@@ -1,0 +1,6 @@
+{# Carte d'œuvre (galerie, accueil, suggestions). Paramètres : o, cache (bool) #}
+<a class="carte reveal{% if cache|default(false) %} est-cache{% endif %}" href="{{ path('oeuvre', { slug: o.slug }) }}" data-salle="{{ o.salle.slug }}" data-statut="{{ o.statut.value }}">
+  <div class="cadre{% if o.estRonde %} is-rond{% endif %}">{{ include('partials/_art.html.twig', { o: o }) }}</div>
+  <div class="carte-meta"><span class="carte-titre">{{ o.titre }}</span><span class="statut statut--{{ o.statut.value }}">{{ o.statut.court }}</span></div>
+  <span class="carte-sous">{{ o.salle.nom }} · {{ o.annee }} · {{ o|dims(false) }}</span>
+</a>
