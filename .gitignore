@@ -18,3 +18,8 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+###> uploads (photos envoyees depuis l'administration) ###
+/public/uploads/*
+!/public/uploads/.gitkeep
+###< uploads ###

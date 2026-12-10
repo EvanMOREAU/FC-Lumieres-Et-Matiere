@@ -102,12 +102,13 @@ class EchangeController extends AbstractController
             return $this->redirectToRoute('commandes', ['_fragment' => 'demande']);
         }
 
-        $realisees = [...$oeuvres->findParStatut(StatutOeuvre::Commande), ...\array_slice($oeuvres->findParStatut(StatutOeuvre::Vendue), 0, 1)];
+        $commandes = $oeuvres->findParStatut(StatutOeuvre::Commande);
+        $vendues = $oeuvres->findParStatut(StatutOeuvre::Vendue);
 
         return $this->render('echange/commandes.html.twig', [
             'form' => $form,
-            'realisees' => $realisees,
-            'exemple' => $oeuvres->findOneBy(['slug' => 'rivage-d-albatre']) ?? ($realisees[0] ?? null),
+            'phare' => $commandes[0] ?? $vendues[0] ?? null,
+            'realisees' => array_merge($commandes, \array_slice($vendues, 0, 1)),
         ]);
     }
 
@@ -148,7 +149,9 @@ class EchangeController extends AbstractController
         return '' !== (string) $form->get('site_web')->getData();
     }
 
-    /** @param array<string, mixed> $contexte */
+    /**
+     * @param array<string, mixed> $contexte
+     */
     private function envoyer(string $sujet, string $gabarit, string $email, string $nom, array $contexte): void
     {
         $message = (new TemplatedEmail())

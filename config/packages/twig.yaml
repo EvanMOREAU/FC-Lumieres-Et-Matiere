@@ -1,21 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
     form_themes: ['form/fc_theme.html.twig']
-    globals:
-        # Identité de l'atelier — les valeurs entre [crochets] sont à compléter
-        marque:
-            nom: 'FC Lumière & Matière'
-            accroche: 'Art fluide contemporain'
-            artiste: "[Prénom Nom de l'artiste]"
-            signature: '[Prénom]'
-            email: "[adresse e-mail de l'atelier]"
-            atelier: "[Lieu de l'atelier], Normandie"
-            reseaux:
-                instagram: '#'
-                facebook: '#'
-                pinterest: '#'
-        # Bandeau « ébauche » en haut de page : passer à false à la mise en ligne
-        ebauche: true
+    # « marque » et « ebauche » sont fournis par App\Twig\ContenuExtension (réglages modifiables dans l'administration)
 
 when@test:
     twig:

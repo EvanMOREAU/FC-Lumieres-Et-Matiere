@@ -2594,37 +2594,8 @@ details.repli p {
 }
 
 /* =========================================================================
-   Ajouts de l'intégration Symfony
+   Ajouts propres à l'intégration Symfony
    ========================================================================= */
-
-/* Galerie : les réglages sont des liens (la page marche sans JavaScript) */
-a.puce {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-.puce[aria-current="true"] {
-  background: var(--bleu);
-  color: var(--nacre);
-  border-color: var(--bleu);
-}
-.regard a.regard-choix {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0.3rem 1rem;
-  border-radius: 999px;
-  color: var(--texte-doux);
-  font: 400 0.8rem/1 var(--sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: all 0.45s var(--ease);
-}
-.regard a.regard-choix[aria-current="true"] {
-  background: var(--sable);
-  color: var(--bleu);
-}
 
 /* Contact : rappel de l'œuvre concernée */
 .rappel-oeuvre {
@@ -2659,3 +2630,22 @@ a.puce {
 .lettre-erreur {
   color: #8a2f2f;
 }
+
+/* Puces de la galerie rendues en liens (la page fonctionne sans JavaScript) */
+a.puce {
+  text-decoration: none;
+}
+
+/* Photo enregistrée depuis l'administration, à la place de « Photo à fournir » */
+.photo-fournie { position: relative; overflow: hidden; background: var(--sable); aspect-ratio: 4 / 3; }
+.photo-fournie > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-fournie.rond { border-radius: 50%; aspect-ratio: 1; }
+.etapes .photo-fournie { aspect-ratio: 16 / 10; margin-top: 1rem; max-width: 420px; }
+
+/* Menus déroulants personnalisés : style « trait » comme les autres champs du site */
+.sel-bouton { border-width: 0 0 1px; border-radius: 0; background: transparent; padding-inline: 0; font-family: var(--sans); font-size: 1rem; color: var(--texte); }
+.sel-bouton:hover, .sel.ouvert .sel-bouton, .sel-bouton:focus-visible { box-shadow: none; border-color: var(--or); }
+.sel-liste { border-radius: 4px; background: var(--nacre-clair); }
+
+/* Pastilles de salles : texte centré verticalement */
+.puce { display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding-block: 0; padding-top: 2px; }

@@ -15,10 +15,10 @@ class SiteController extends AbstractController
     public function accueil(SalleRepository $salles, OeuvreRepository $oeuvres, ExpositionRepository $expositions): Response
     {
         return $this->render('site/accueil.html.twig', [
+            'phare' => $oeuvres->findOneBy(['phare' => true]) ?? $oeuvres->findOneBy([], ['position' => 'ASC']),
             'salles' => $salles->findOrdonnees(),
-            'phare' => $oeuvres->findPhare(),
-            'choisies' => $oeuvres->findChoisies(),
-            'expo' => $expositions->findProchaine(),
+            'choisies' => $oeuvres->findBy(['accueil' => true], ['position' => 'ASC'], 4) ?: array_slice($oeuvres->findParStatut(\App\Enum\StatutOeuvre::Disponible), 0, 4),
+            'prochaine' => $expositions->findProchaine(),
         ]);
     }
 

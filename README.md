@@ -18,30 +18,35 @@ Base SQLite : `var/data_dev.db` (voir `DATABASE_URL` dans `.env`).
 | Quoi | Où |
 |---|---|
 | Nom, artiste, e-mail, atelier, réseaux sociaux, bandeau « ébauche » | `config/packages/twig.yaml` (`globals`) |
-| Salles, œuvres, expositions (contenus d'exemple) | `src/DataFixtures/AppFixtures.php`, puis en base |
+| Galeries, œuvres, expositions | `src/DataFixtures/AppFixtures.php` (structure), puis en base |
 | Destinataire des messages du site | `ATELIER_EMAIL` / `SITE_EMAIL` dans `.env.local` |
 | Envoi des e-mails | `MAILER_DSN` dans `.env.local` (par défaut `null://null` : rien n'est envoyé) |
-| Gabarits | `templates/` (`partials/` pour l'en-tête, le pied, la carte d'œuvre et la salle) |
+| Gabarits | `templates/` (`partials/` pour l'en-tête, le pied, la carte d'œuvre et la tuile de galerie) |
 | Styles et scripts | `assets/styles/site.css`, `assets/js/` (AssetMapper, sans build) |
+
+### Salles et œuvres
+
+Six salles, comme dans la maquette : Océan, Minéral, Ciels & Horizons, Baleines, Celtes, Peinture à l'huile (`Salle`, avec une œuvre de couverture).
+Les œuvres (`Oeuvre`) ont un statut : disponible, en collection privée, ou réalisée sur commande.
+Les contenus de `src/DataFixtures/AppFixtures.php` sont ceux de la maquette : **des exemples**, à remplacer par l'inventaire réel (tout ce qui est entre [crochets] est à compléter).
 
 ### Photos des œuvres
 
-Chaque œuvre a un champ `photos` (JSON) : `ensemble`, `detail`, `situation`, `aube`, `midi`, `crepuscule`.
-Les valeurs sont des chemins servis par `asset()` (ex. `uploads/oeuvres/maree-d-or.jpg` dans `public/`).
-Tant qu'une vue manque, le visuel génératif de la maquette la remplace. Avec les trois photos `aube`, `midi` et `crepuscule`, le sélecteur de lumière de la fiche bascule sur les vraies photos.
+Tant qu'une photo manque, un visuel génératif (`assets/js/art.js`, déterminé par `Oeuvre::seed` et la salle) la remplace et est signalé comme tel.
+`Oeuvre::photos` accepte les vues `ensemble`, `detail`, `situation`, et `aube` / `midi` / `crepuscule` (les trois ensemble remplacent la lumière simulée de la fiche).
 
-## Pages
+## Administration (back-office)
 
-`/` accueil · `/galeries` · `/galerie?salle=…&regard=disponible` · `/oeuvre/{slug}` · `/collections-privees` · `/artiste` · `/atelier` · `/expositions` (+ `.ics` par exposition) · `/commandes` · `/contact` · `/mentions-legales` · `/conditions-de-vente`
+L'espace d'administration est accessible sur `/connexion` (puis `/admin`). Il permet à l'artiste d'alimenter tout le site sans toucher au code :
 
-## Mise en production
+- **Modifier mon site** : éditeur visuel. Le site s'ouvre dans un cadre ; un clic sur un texte le rend modifiable, un clic sur une photo permet d'en envoyer une nouvelle. Les textes modifiés sont stockés en base (table `contenu`), le texte d'origine reste la valeur par défaut dans les gabarits.
+- **Œuvres**, **Catégories** (avec sous-catégories) et **Événements** : créés et modifiés via des assistants pas à pas.
+- **Réglages**, **Mon compte**, **Lettre de l'atelier** (inscrits, export CSV).
 
-```bash
-composer install --no-dev --optimize-autoloader
-APP_ENV=prod php bin/console doctrine:migrations:migrate -n
-APP_ENV=prod php bin/console asset-map:compile
-APP_ENV=prod php bin/console cache:clear
-```
+Les photos envoyées sont redimensionnées (2400 px max), nettoyées de leurs métadonnées et rangées dans `public/uploads/` (non versionné : à sauvegarder en production).
 
-Avant la mise en ligne : passer `ebauche: false` dans `twig.yaml`, remplir les [crochets], configurer `MAILER_DSN`, rédiger les mentions légales et les conditions de vente.
-Les polices sont chargées depuis Google Fonts (`@import` en tête de `site.css`) : à héberger localement pour se passer de ce tiers (RGPD).
+### Comptes
+
+- En développement, `php bin/console doctrine:fixtures:load` crée un administrateur à partir de `ADMIN_EMAIL` et `ADMIN_PASSWORD` définis dans `.env.local` (⚠ cette commande vide toute la base).
+- En production : `php bin/console app:admin:creer`.
+- La connexion est limitée à 5 tentatives par minute ; les formulaires sont protégés par CSRF.

@@ -1,0 +1,2 @@
+{% macro icone(nom, classe = '') %}<svg class="i {{ classe }}" aria-hidden="true"><use href="#i-{{ nom }}"/></svg>{% endmacro %}
+{% macro statut(o) %}<span class="badge badge-{{ o.statut.value }}">{{ o.statut.court }}</span>{% endmacro %}

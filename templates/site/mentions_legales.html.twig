@@ -4,9 +4,14 @@
 {% block body %}
   <header class="page-tete">
     <div class="wrap wrap--etroit">
-      <p class="eyebrow">Informations</p>
-      <h1>Mentions légales</h1>
-      <p class="lead doux">[Texte à rédiger et à faire valider avant la mise en ligne.]</p>
+      <p class="eyebrow">{{ fc('mentions.rubrique', 'Informations') }}</p>
+      <h1>{{ fc('mentions.titre', 'Mentions légales') }}</h1>
+      <p class="lead doux">{{ fc('mentions.intro', '[Texte à rédiger et à faire valider avant la mise en ligne.]') }}</p>
     </div>
   </header>
+  <section class="section">
+    <div class="wrap wrap--etroit">
+      <p>{{ fc('mentions.texte', 'Cliquez ici pour écrire ce texte. Les retours à la ligne sont conservés.') }}</p>
+    </div>
+  </section>
 {% endblock %}

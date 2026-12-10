@@ -7,13 +7,23 @@ use App\Repository\OeuvreRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Une œuvre originale, pièce unique.
+ *
+ * Photos : tant qu'une vue manque, un visuel génératif (déterminé par `seed` et la salle)
+ * sert de remplaçant et est signalé comme tel à l'écran.
+ */
 #[ORM\Entity(repositoryClass: OeuvreRepository::class)]
 class Oeuvre
 {
     public const FORME_RECT = 'rect';
     public const FORME_ROND = 'rond';
 
-    /** Vues photographiques acceptées dans $photos. */
+    /**
+     * Vues photographiques acceptées dans $photos.
+     * ensemble = vue de face, detail = gros plan de matière, situation = l'œuvre dans un intérieur ;
+     * aube, midi, crepuscule = la même œuvre photographiée à trois heures.
+     */
     public const VUES = ['ensemble', 'detail', 'situation', 'aube', 'midi', 'crepuscule'];
 
     #[ORM\Id]
@@ -31,8 +41,8 @@ class Oeuvre
     #[ORM\JoinColumn(nullable: false)]
     private ?Salle $salle = null;
 
-    #[ORM\Column]
-    private int $annee;
+    #[ORM\Column(nullable: true)]
+    private ?int $annee = null;
 
     #[ORM\Column(length: 20, enumType: StatutOeuvre::class)]
     private StatutOeuvre $statut = StatutOeuvre::Disponible;
@@ -43,10 +53,10 @@ class Oeuvre
 
     /** Dimensions en centimètres (largeur = diamètre pour une œuvre ronde). */
     #[ORM\Column]
-    private float $largeur;
+    private float $largeur = 60;
 
     #[ORM\Column]
-    private float $hauteur;
+    private float $hauteur = 60;
 
     #[ORM\Column(nullable: true)]
     private ?float $epaisseur = null;
@@ -69,7 +79,6 @@ class Oeuvre
 
     /**
      * Chemins publics des photographies, par vue (voir self::VUES).
-     * Tant qu'une vue manque, un visuel génératif la remplace à l'écran.
      *
      * @var array<string, string>
      */
@@ -80,18 +89,18 @@ class Oeuvre
     #[ORM\Column]
     private int $seed = 1;
 
-    /** Mise en avant sur l'accueil (œuvre phare, en grand). */
-    #[ORM\Column]
-    private bool $phare = false;
-
-    /** Présente parmi les « Œuvres choisies » de l'accueil. */
-    #[ORM\Column]
-    private bool $choisie = false;
-
     #[ORM\Column]
     private int $position = 0;
 
-    // Parcours, pour les œuvres en collection privée ou réalisées sur commande
+    /** Œuvre phare du seuil de la page d'accueil (une seule à la fois). */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $phare = false;
+
+    /** Présentée dans « Œuvres choisies » sur la page d'accueil. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $accueil = false;
+
+    // Parcours en collection privée
     #[ORM\Column(nullable: true)]
     private ?int $parcoursAnnee = null;
 
@@ -110,33 +119,31 @@ class Oeuvre
     public function getId(): ?int { return $this->id; }
 
     public function getSlug(): string { return $this->slug; }
-    public function setSlug(string $slug): static { $this->slug = $slug; return $this; }
+    public function setSlug(?string $slug): static { $this->slug = $slug ?? '';  return $this; }
 
     public function getTitre(): string { return $this->titre; }
-    public function setTitre(string $titre): static { $this->titre = $titre; return $this; }
+    public function setTitre(?string $titre): static { $this->titre = $titre ?? '';  return $this; }
 
     public function getSalle(): ?Salle { return $this->salle; }
     public function setSalle(?Salle $salle): static { $this->salle = $salle; return $this; }
 
-    public function getAnnee(): int { return $this->annee; }
-    public function setAnnee(int $annee): static { $this->annee = $annee; return $this; }
+    public function getAnnee(): ?int { return $this->annee; }
+    public function setAnnee(?int $annee): static { $this->annee = $annee; return $this; }
 
     public function getStatut(): StatutOeuvre { return $this->statut; }
     public function setStatut(StatutOeuvre $statut): static { $this->statut = $statut; return $this; }
-
     public function estDisponible(): bool { return StatutOeuvre::Disponible === $this->statut; }
 
     public function getPrix(): ?int { return $this->prix; }
     public function setPrix(?int $prix): static { $this->prix = $prix; return $this; }
 
     public function getLargeur(): float { return $this->largeur; }
-    public function setLargeur(float $largeur): static { $this->largeur = $largeur; return $this; }
-
     public function getHauteur(): float { return $this->hauteur; }
-    public function setHauteur(float $hauteur): static { $this->hauteur = $hauteur; return $this; }
-
     public function getEpaisseur(): ?float { return $this->epaisseur; }
-    public function setEpaisseur(?float $epaisseur): static { $this->epaisseur = $epaisseur; return $this; }
+
+    public function setLargeur(?float $v): static { $this->largeur = $v ?? 60; return $this; }
+    public function setHauteur(?float $v): static { $this->hauteur = $v ?? 60; return $this; }
+    public function setEpaisseur(?float $v): static { $this->epaisseur = $v; return $this; }
 
     public function setDimensions(float $largeur, float $hauteur, ?float $epaisseur = null): static
     {
@@ -147,23 +154,24 @@ class Oeuvre
         return $this;
     }
 
+    /** Proportions de l'œuvre (largeur / hauteur). */
     public function getRatio(): float { return $this->largeur / $this->hauteur; }
 
     public function getForme(): string { return $this->forme; }
-    public function setForme(string $forme): static { $this->forme = $forme; return $this; }
+    public function setForme(?string $forme): static { $this->forme = $forme ?? '';  return $this; }
     public function estRonde(): bool { return self::FORME_ROND === $this->forme; }
 
     public function getTechnique(): string { return $this->technique; }
-    public function setTechnique(string $technique): static { $this->technique = $technique; return $this; }
+    public function setTechnique(?string $technique): static { $this->technique = $technique ?? '';  return $this; }
 
     public function getSupport(): string { return $this->support; }
-    public function setSupport(string $support): static { $this->support = $support; return $this; }
+    public function setSupport(?string $support): static { $this->support = $support ?? '';  return $this; }
 
     public function getHistoire(): string { return $this->histoire; }
-    public function setHistoire(string $histoire): static { $this->histoire = $histoire; return $this; }
+    public function setHistoire(?string $histoire): static { $this->histoire = $histoire ?? '';  return $this; }
 
     public function getPensee(): string { return $this->pensee; }
-    public function setPensee(string $pensee): static { $this->pensee = $pensee; return $this; }
+    public function setPensee(?string $pensee): static { $this->pensee = $pensee ?? '';  return $this; }
 
     /** @return array<string, string> */
     public function getPhotos(): array { return $this->photos; }
@@ -171,15 +179,16 @@ class Oeuvre
     public function setPhotos(array $photos): static { $this->photos = array_intersect_key($photos, array_flip(self::VUES)); return $this; }
     public function getPhoto(string $vue): ?string { return $this->photos[$vue] ?? null; }
 
+    /** Les trois heures ne remplacent la simulation qu'avec trois vraies photographies. */
+    public function aLesTroisLumieres(): bool { return isset($this->photos['aube'], $this->photos['midi'], $this->photos['crepuscule']); }
+
     public function getSeed(): int { return $this->seed; }
     public function setSeed(int $seed): static { $this->seed = $seed; return $this; }
 
     public function isPhare(): bool { return $this->phare; }
     public function setPhare(bool $phare): static { $this->phare = $phare; return $this; }
-
-    public function isChoisie(): bool { return $this->choisie; }
-    public function setChoisie(bool $choisie): static { $this->choisie = $choisie; return $this; }
-
+    public function isAccueil(): bool { return $this->accueil; }
+    public function setAccueil(bool $accueil): static { $this->accueil = $accueil; return $this; }
     public function getPosition(): int { return $this->position; }
     public function setPosition(int $position): static { $this->position = $position; return $this; }
 

@@ -1,0 +1,10 @@
+{# Emplacement de photo modifiable depuis l'éditeur visuel : la photo enregistrée, sinon « Photo à fournir ».
+   Paramètres : cle, titre ('Photo à fournir'), detail (légende de l'emplacement), classe, style #}
+{% set src = fc_image(cle) %}
+{% set classe = classe|default('') %}
+{% set style = style|default('') %}
+{% if src %}
+  <div class="photo-fournie {{ classe }}"{% if style %} style="{{ style }}"{% endif %}{{ fc_img_attr(cle) }}><img src="{{ src }}" alt="{{ detail|default('')|striptags }}" loading="lazy"></div>
+{% else %}
+  <div class="photo-a-fournir {{ classe }}"{% if style %} style="{{ style }}"{% endif %}{{ fc_img_attr(cle) }}><strong>{{ titre|default('Photo à fournir') }}</strong>{{ detail|default('')|raw }}</div>
+{% endif %}

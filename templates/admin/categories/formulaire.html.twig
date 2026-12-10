@@ -1,0 +1,52 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% form_theme form 'admin/form_theme.html.twig' %}
+{% block titre %}{{ nouvelle ? 'Nouvelle catégorie' : 'Modifier ' ~ s.nom }}{% endblock %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div>
+      <h1>{{ nouvelle ? (s.parent ? 'Nouvelle sous-catégorie' : 'Nouvelle catégorie') : s.nom }}</h1>
+      <p>Une catégorie regroupe des œuvres qui se ressemblent.</p>
+    </div>
+    <div class="actions"><a class="btn btn-ghost" href="{{ path('admin_categories') }}">{{ m.icone('fleche-g') }} Retour aux catégories</a></div>
+  </div>
+
+  {{ form_start(form) }}
+  <div class="wizard" data-wizard data-libre="{{ nouvelle ? 0 : 1 }}">
+    <ol class="wz-progress" aria-label="Étapes"></ol>
+    {% if form.vars.errors|length %}<div class="form-erreur-globale"><ul>{% for e in form.vars.errors %}<li>{{ e.message }}</li>{% endfor %}</ul></div>{% endif %}
+
+    <section class="wz-etape" data-titre="Nom et emplacement"><div class="card">
+      <span class="wz-num">Étape 1</span>
+      <h2>Comment l'appeler ?</h2>
+      <p class="intro">Choisissez un nom court, qui parle à vos visiteurs.</p>
+      {{ form_row(form.nom) }}
+      {% if nouvelle or not s.aDesEnfants %}
+        <div class="astuce">{{ m.icone('idee') }}<span><b>Sous-catégorie ?</b> Choisissez sa catégorie principale ci-dessous. Par exemple « Sur verre » dans « Peinture fluide ». Sinon, laissez le choix par défaut.</span></div>
+        {{ form_row(form.parent) }}
+      {% else %}
+        <div class="astuce">{{ m.icone('idee') }}<span>Cette catégorie contient des sous-catégories : elle reste une catégorie principale.</span></div>
+        <div class="cache">{{ form_widget(form.parent) }}</div>
+      {% endif %}
+    </div></section>
+
+    <section class="wz-etape" data-titre="Présentation"><div class="card">
+      <span class="wz-num">Étape 2</span>
+      <h2>Présentez-la</h2>
+      <p class="intro">Ces textes sont facultatifs : vous pouvez les écrire plus tard directement depuis « Modifier mon site ».</p>
+      {{ form_row(form.accroche) }}
+      {{ form_row(form.intro) }}
+      {% if form.couverture is defined %}{{ form_row(form.couverture) }}{% endif %}
+    </div></section>
+
+    <div class="wz-nav">
+      <button type="button" class="btn btn-ghost" data-wz-prec hidden>{{ m.icone('fleche-g') }} Retour</button>
+      <div class="droite">
+        <button type="button" class="btn btn-primary" data-wz-suiv>Continuer {{ m.icone('fleche-d') }}</button>
+        <button type="submit" class="btn btn-or" data-wz-fin hidden>{{ m.icone('valider') }} {{ nouvelle ? 'Créer la catégorie' : 'Enregistrer' }}</button>
+      </div>
+    </div>
+  </div>
+  {{ form_end(form) }}
+{% endblock %}

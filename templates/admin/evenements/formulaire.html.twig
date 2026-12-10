@@ -1,0 +1,54 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% form_theme form 'admin/form_theme.html.twig' %}
+{% block titre %}{{ nouveau ? 'Nouvel événement' : 'Modifier ' ~ e.titre }}{% endblock %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div><h1>{{ nouveau ? 'Annoncer un événement' : e.titre }}</h1><p>Il apparaîtra dans l'agenda de votre site dès l'enregistrement.</p></div>
+    <div class="actions"><a class="btn btn-ghost" href="{{ path('admin_evenements') }}">{{ m.icone('fleche-g') }} Retour à l'agenda</a></div>
+  </div>
+
+  {{ form_start(form) }}
+  <div class="wizard" data-wizard data-libre="{{ nouveau ? 0 : 1 }}">
+    <ol class="wz-progress" aria-label="Étapes"></ol>
+    {% if form.vars.errors|length %}<div class="form-erreur-globale"><ul>{% for er in form.vars.errors %}<li>{{ er.message }}</li>{% endfor %}</ul></div>{% endif %}
+
+    <section class="wz-etape" data-titre="Quel événement ?"><div class="card">
+      <span class="wz-num">Étape 1</span>
+      <h2>De quoi s'agit-il ?</h2>
+      <p class="intro">Choisissez le type, puis donnez-lui un titre.</p>
+      {% set descr = { exposition: 'Vos œuvres accrochées dans une galerie ou un lieu.', salon: "Un stand, une foire, un marché d'art.", 'portes-ouvertes': "Vous accueillez le public dans l'atelier.", 'rendez-vous': 'Une démonstration, un atelier, une rencontre.' } %}
+      <div class="field"><span class="lbl">{{ form.type.vars.label }}</span>
+        <div class="choice-cards">
+          {% for r in form.type %}<label class="choice-card">{{ form_widget(r) }}<span class="cc-body"><strong>{{ r.vars.label }}</strong><small>{{ descr[r.vars.value] ?? '' }}</small></span></label>{% endfor %}
+        </div>
+      </div>
+      {{ form_row(form.titre) }}
+    </div></section>
+
+    <section class="wz-etape" data-titre="Quand ?"><div class="card">
+      <span class="wz-num">Étape 2</span>
+      <h2>À quelle date ?</h2>
+      <p class="intro">Si l'événement ne dure qu'une journée, laissez « Dernier jour » vide.</p>
+      <div class="cols">{{ form_row(form.debut) }}{{ form_row(form.fin) }}</div>
+    </div></section>
+
+    <section class="wz-etape" data-titre="Où et détails"><div class="card">
+      <span class="wz-num">Dernière étape</span>
+      <h2>Où, et quelques détails</h2>
+      <p class="intro">Tout est facultatif, mais vos visiteurs sauront mieux comment venir.</p>
+      {{ form_row(form.lieu) }}
+      {{ form_row(form.note) }}
+    </div></section>
+
+    <div class="wz-nav">
+      <button type="button" class="btn btn-ghost" data-wz-prec hidden>{{ m.icone('fleche-g') }} Retour</button>
+      <div class="droite">
+        <button type="button" class="btn btn-primary" data-wz-suiv>Continuer {{ m.icone('fleche-d') }}</button>
+        <button type="submit" class="btn btn-or" data-wz-fin hidden>{{ m.icone('valider') }} {{ nouveau ? "Ajouter à l'agenda" : 'Enregistrer' }}</button>
+      </div>
+    </div>
+  </div>
+  {{ form_end(form) }}
+{% endblock %}

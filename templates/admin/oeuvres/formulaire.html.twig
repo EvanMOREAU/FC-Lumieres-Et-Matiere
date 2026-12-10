@@ -1,0 +1,162 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% form_theme form 'admin/form_theme.html.twig' %}
+{% block titre %}{{ nouvelle ? 'Ajouter une œuvre' : 'Modifier ' ~ o.titre }}{% endblock %}
+
+{% macro photo(form, vue, o, petite = false) %}
+  {% set champ = attribute(form, 'photo_' ~ vue) %}
+  {% set actuelle = o.photo(vue) %}
+  <div class="field{% if champ.vars.errors|length %} has-error{% endif %}">
+    <span class="lbl">{{ champ.vars.label }}</span>
+    <div class="dropzone{% if petite %} petite{% endif %}" data-dropzone>
+      {% if actuelle %}<img src="{{ actuelle }}" alt="">{% endif %}
+      <div class="invite">{{ _self.cam() }}<b>Glissez une photo ici</b><span>ou cliquez pour la choisir sur votre ordinateur</span></div>
+      <span class="changer">Cliquez pour changer</span>
+      {{ form_widget(champ) }}
+    </div>
+    {{ form_help(champ) }}
+    {{ form_errors(champ) }}
+    {% set retrait = attribute(form, 'retirer_' ~ vue) %}
+    {% if actuelle %}<label class="check retrait">{{ form_widget(retrait) }}<span>Retirer cette photo</span></label>{% else %}{% do retrait.setRendered %}{% endif %}
+  </div>
+{% endmacro %}
+{% macro cam() %}<svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>{% endmacro %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div>
+      <h1>{{ nouvelle ? 'Ajouter une œuvre' : o.titre }}</h1>
+      <p>{{ nouvelle ? 'Répondez aux questions une à une. Vous pourrez tout modifier plus tard.' : 'Changez ce que vous voulez, puis enregistrez à la dernière étape.' }}</p>
+    </div>
+    <div class="actions"><a class="btn btn-ghost" href="{{ path('admin_oeuvres') }}">{{ m.icone('fleche-g') }} Retour aux œuvres</a></div>
+  </div>
+
+  {{ form_start(form, { attr: { novalidate: false, enctype: 'multipart/form-data' } }) }}
+  <div class="wizard" data-wizard data-libre="{{ nouvelle ? 0 : 1 }}">
+    <ol class="wz-progress" aria-label="Étapes"></ol>
+
+    {% if form.vars.errors|length %}<div class="form-erreur-globale"><ul>{% for e in form.vars.errors %}<li>{{ e.message }}</li>{% endfor %}</ul></div>{% endif %}
+
+    {# 1 #}
+    <section class="wz-etape" data-titre="Photo et titre"><div class="card">
+      <span class="wz-num">Étape 1</span>
+      <h2>Commençons par la photo</h2>
+      <p class="intro">Choisissez une belle photo de l'œuvre entière, prise de face. Vous pourrez en ajouter d'autres ensuite.</p>
+      {{ _self.photo(form, 'ensemble', o) }}
+      {{ form_row(form.titre) }}
+    </div></section>
+
+    {# 2 #}
+    <section class="wz-etape" data-titre="Catégorie et état"><div class="card">
+      <span class="wz-num">Étape 2</span>
+      <h2>Où la ranger, et où en est-elle ?</h2>
+      <p class="intro">La catégorie sert à classer l'œuvre dans la galerie du site.</p>
+      <div class="cat-choix" data-cat data-mode="{{ form.nouvelle_categorie.vars.value ? 'nouvelle' : 'existante' }}">
+        <div class="cat-existante">
+          {{ form_row(form.salle) }}
+          <p class="cat-bascule">Elle n'est pas dans la liste ? <button type="button" class="btn-lien" data-cat-vers="nouvelle">+ Créer une nouvelle catégorie</button></p>
+        </div>
+        <div class="cat-nouvelle">
+          <div class="cat-carte">
+            <div class="cat-carte-tete"><strong>Nouvelle catégorie</strong><button type="button" class="btn-lien" data-cat-vers="existante">← Choisir une catégorie existante</button></div>
+            {{ form_row(form.nouvelle_categorie) }}
+            {{ form_row(form.nouvelle_parent) }}
+            <p class="help-text">Elle sera créée en même temps que l'œuvre, puis apparaîtra dans « Catégories ».</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="field"><span class="lbl">{{ form.statut.vars.label }}</span>
+        {% set descr = { disponible: "Visible sur le site, avec son prix. Vos visiteurs peuvent vous la demander.", vendue: "Elle a trouvé sa maison. Elle reste visible, sans prix, dans les collections privées.", commande: "Créée pour quelqu'un à sa demande. Elle rejoint les collections privées." } %}
+        {% set titres = { disponible: 'Disponible', vendue: 'Vendue', commande: 'Réalisée sur commande' } %}
+        <div class="choice-cards">
+          {% for r in form.statut %}<label class="choice-card">{{ form_widget(r) }}<span class="cc-body"><strong>{{ titres[r.vars.value] }}</strong><small>{{ descr[r.vars.value] }}</small></span></label>{% endfor %}
+        </div>
+        {{ form_errors(form.statut) }}
+      </div>
+
+      <div class="cols">
+        <div data-si-statut="disponible">{{ form_row(form.prix) }}</div>
+        {{ form_row(form.annee) }}
+      </div>
+      <div data-si-statut="vendue commande">
+        <div class="astuce">{{ m.icone('idee') }}<span>Facultatif : racontez où vit l'œuvre aujourd'hui. Demandez toujours l'accord de la personne.</span></div>
+        <div class="cols">{{ form_row(form.parcoursAnnee) }}{{ form_row(form.parcoursLieu) }}</div>
+        {{ form_row(form.parcoursMot) }}
+      </div>
+    </div></section>
+
+    {# 3 #}
+    <section class="wz-etape" data-titre="Taille et matières"><div class="card">
+      <span class="wz-num">Étape 3</span>
+      <h2>Sa taille et ses matières</h2>
+      <p class="intro">Ces informations apparaissent sur la fiche de l'œuvre.</p>
+      <div class="field"><span class="lbl">{{ form.forme.vars.label }}</span>
+        <div class="choice-cards">
+          {% for r in form.forme %}<label class="choice-card">{{ form_widget(r) }}<span class="cc-body"><strong>{{ r.vars.label }}</strong></span></label>{% endfor %}
+        </div>
+      </div>
+      <div class="cols">{{ form_row(form.largeur) }}{{ form_row(form.hauteur) }}{{ form_row(form.epaisseur) }}</div>
+      {{ form_row(form.technique) }}
+      {{ form_row(form.support) }}
+    </div></section>
+
+    {# 4 #}
+    <section class="wz-etape" data-titre="Son histoire"><div class="card">
+      <span class="wz-num">Étape 4</span>
+      <h2>Racontez-la</h2>
+      <p class="intro">Ce qui vous a inspirée, l'instant, l'émotion. Ces quelques lignes touchent beaucoup les visiteurs.</p>
+      {{ form_row(form.histoire) }}
+      {{ form_row(form.pensee) }}
+      <h3 class="sous-titre">Page d'accueil</h3>
+      {{ form_row(form.accueil) }}
+      {{ form_row(form.phare) }}
+    </div></section>
+
+    {# 5 #}
+    <section class="wz-etape" data-titre="Autres photos"><div class="card">
+      <span class="wz-num">Étape 5</span>
+      <h2>D'autres regards sur l'œuvre</h2>
+      <p class="intro">Facultatif, mais ça donne envie : un gros plan de la matière, et l'œuvre accrochée dans une pièce.</p>
+      <div class="cols">
+        {{ _self.photo(form, 'detail', o, true) }}
+        {{ _self.photo(form, 'situation', o, true) }}
+      </div>
+      <details class="plus">
+        <summary>Photographier l'œuvre à trois heures de la journée (facultatif)</summary>
+        <p class="help-text" style="margin-bottom:1rem">Si vous ajoutez les trois photos, le visiteur pourra voir la lumière changer sur la fiche. Sans elles, le site simule l'effet.</p>
+        <div class="cols">
+          {{ _self.photo(form, 'aube', o, true) }}
+          {{ _self.photo(form, 'midi', o, true) }}
+          {{ _self.photo(form, 'crepuscule', o, true) }}
+        </div>
+      </details>
+    </div></section>
+
+    {# 6 #}
+    <section class="wz-etape" data-titre="Vérifier"><div class="card">
+      <span class="wz-num">Dernière étape</span>
+      <h2>{{ nouvelle ? 'Tout est bon ?' : 'Enregistrer les modifications' }}</h2>
+      <p class="intro">Relisez le résumé ci-dessous. Vous pouvez revenir en arrière pour corriger.</p>
+      <div style="margin-bottom:1.2rem"><img class="recap-photo" data-recap-photo alt="Photo principale" hidden><p class="help-text" data-recap-pas-photo>Pas de photo principale pour l'instant : un visuel d'exemple sera affiché.</p></div>
+      <dl class="recap">
+        <div><dt>Titre</dt><dd data-recap="titre"></dd></div>
+        <div><dt>Catégorie</dt><dd data-recap="salle"></dd></div>
+        <div><dt>État</dt><dd data-recap="statut"></dd></div>
+        <div><dt>Prix</dt><dd data-recap="prix" data-recap-si="disponible" data-suffixe=" €"></dd></div>
+        <div><dt>Largeur</dt><dd data-recap="largeur" data-suffixe=" cm"></dd></div>
+        <div><dt>Hauteur</dt><dd data-recap="hauteur" data-suffixe=" cm"></dd></div>
+        <div><dt>Technique</dt><dd data-recap="technique"></dd></div>
+      </dl>
+    </div></section>
+
+    <div class="wz-nav">
+      <button type="button" class="btn btn-ghost" data-wz-prec hidden>{{ m.icone('fleche-g') }} Retour</button>
+      <div class="droite">
+        <button type="button" class="btn btn-primary" data-wz-suiv>Continuer {{ m.icone('fleche-d') }}</button>
+        <button type="submit" class="btn btn-or" data-wz-fin hidden>{{ m.icone('valider') }} {{ nouvelle ? 'Publier cette œuvre' : 'Enregistrer' }}</button>
+      </div>
+    </div>
+  </div>
+  {{ form_end(form) }}
+{% endblock %}

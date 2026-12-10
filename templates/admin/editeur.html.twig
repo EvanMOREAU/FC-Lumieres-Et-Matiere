@@ -1,0 +1,53 @@
+{% import 'admin/_macros.html.twig' as m %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Modifier mon site — {{ marque.nom }}</title>
+  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/editeur.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/controles.css') }}">
+  <script src="{{ asset('js/controles.js') }}" defer></script>
+  <script src="{{ asset('js/editeur.js') }}" defer></script>
+</head>
+<body class="editeur-page">
+{{ include('admin/_icones.html.twig') }}
+<header class="ed-barre">
+  <a class="btn btn-ghost btn-sm" href="{{ path('admin') }}" id="ed-quitter">{{ m.icone('fleche-g') }} <span class="ed-txt">Tableau de bord</span></a>
+  <div class="ed-page">
+    <label class="sr-only" for="ed-select">Page à modifier</label>
+    <select id="ed-select">
+      {% for groupe, liste in pages %}{% if liste %}
+        <optgroup label="{{ groupe }}">{% for url, nom in liste %}<option value="{{ url }}"{% if url == page %} selected{% endif %}>{{ nom }}</option>{% endfor %}</optgroup>
+      {% endif %}{% endfor %}
+    </select>
+  </div>
+  <div class="ed-appareils" role="group" aria-label="Taille de l'écran">
+    <button type="button" data-appareil="bureau" aria-pressed="true" title="Ordinateur" aria-label="Ordinateur"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+    <button type="button" data-appareil="tablette" aria-pressed="false" title="Tablette" aria-label="Tablette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/></svg></button>
+    <button type="button" data-appareil="mobile" aria-pressed="false" title="Téléphone" aria-label="Téléphone"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg></button>
+  </div>
+  <span class="ed-etat" id="ed-etat" role="status"></span>
+  <button type="button" class="btn btn-ghost btn-sm" id="ed-aide">{{ m.icone('idee') }} <span class="ed-txt">Comment faire ?</span></button>
+</header>
+
+<div class="ed-scene" id="ed-scene">
+  <iframe id="ed-cadre" title="Aperçu de votre site, modifiable" src="{{ page }}{{ '?' in page ? '&' : '?' }}fc_edit=1"></iframe>
+</div>
+
+<dialog class="modale ed-guide" id="ed-guide">
+  <h2>Modifier votre site, c'est simple</h2>
+  <ol class="aide-liste" style="margin-bottom:1.4rem">
+    <li><b>Un texte :</b> cliquez dessus. Écrivez. Puis cliquez sur « Enregistrer ».</li>
+    <li><b>Une photo :</b> cliquez dessus, choisissez une image sur votre ordinateur, c'est fait.</li>
+    <li><b>Changer de page :</b> utilisez le menu en haut, ou cliquez sur les liens du site.</li>
+    <li><b>Un regret ?</b> « Texte d'origine » ramène le texte du départ.</li>
+  </ol>
+  <div class="boutons"><button class="btn btn-or" type="button" id="ed-guide-ok">J'ai compris</button></div>
+</dialog>
+<script type="application/json" id="ed-config">{{ { csrf: csrf_token('editeur'), page: page }|json_encode|raw }}</script>
+</body>
+</html>

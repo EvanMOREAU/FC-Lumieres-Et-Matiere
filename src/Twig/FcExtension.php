@@ -2,23 +2,21 @@
 
 namespace App\Twig;
 
+use App\Entity\Exposition;
 use App\Entity\Oeuvre;
 use App\Entity\Salle;
 use App\Repository\OeuvreRepository;
 use App\Repository\SalleRepository;
-use Symfony\Component\Asset\Packages;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
 class FcExtension
 {
-    private const ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    private const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    private const ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
-    public function __construct(
-        private readonly OeuvreRepository $oeuvres,
-        private readonly SalleRepository $salles,
-        private readonly Packages $assets,
-    ) {
+    public function __construct(private readonly SalleRepository $salles, private readonly OeuvreRepository $oeuvres)
+    {
     }
 
     /** 1850 → « 1 850 € » */
@@ -32,48 +30,70 @@ class FcExtension
     #[AsTwigFilter('dims')]
     public function dims(Oeuvre $o, bool $epaisseur = true): string
     {
-        $n = static fn (float $v) => str_replace('.', ',', (string) round($v, 1));
-        $txt = \sprintf('%s × %s cm', $n($o->getLargeur()), $n($o->getHauteur()));
+        $txt = \sprintf('%s × %s cm', $this->nombre($o->getLargeur()), $this->nombre($o->getHauteur()));
         if ($epaisseur && $o->getEpaisseur()) {
-            $txt .= ' — épaisseur '.$n($o->getEpaisseur()).' cm';
+            $txt .= ' — épaisseur '.$this->nombre($o->getEpaisseur()).' cm';
         }
 
         return $txt;
     }
 
+    #[AsTwigFilter('nombre')]
+    public function nombre(float $v): string
+    {
+        return str_replace('.', ',', (string) round($v, 1));
+    }
+
+    /** 0 → « I » */
     #[AsTwigFilter('romain')]
     public function romain(int $i): string
     {
         return self::ROMAINS[$i] ?? (string) ($i + 1);
     }
 
+    /** « janvier 2027 » */
+    #[AsTwigFilter('mois_annee')]
+    public function moisAnnee(\DateTimeInterface $d): string
+    {
+        return self::MOIS[(int) $d->format('n') - 1].' '.$d->format('Y');
+    }
+
+    /** « 23 janvier 2027 », ou « Du 12 au 14 mars 2027 » / « Du 23 janvier au 8 février 2027 » */
+    #[AsTwigFilter('periode')]
+    public function periode(Exposition $e): string
+    {
+        $complet = static fn (\DateTimeInterface $d) => $d->format('j').' '.self::MOIS[(int) $d->format('n') - 1].' '.$d->format('Y');
+        if ($e->surUnJour()) {
+            return $complet($e->getDebut());
+        }
+        $debut = $e->getDebut()->format('j').($e->memeMois() ? '' : ' '.self::MOIS[(int) $e->getDebut()->format('n') - 1]);
+
+        return \sprintf('Du %s au %s', $debut, $complet($e->getFin()));
+    }
+
     /** @return Salle[] les salles, pour le pied de page */
     #[AsTwigFunction('fc_salles')]
     public function salles(): array
     {
-        return $this->salles->findBy([], ['position' => 'ASC']);
+        return $this->salles->findOrdonnees();
     }
 
-    /**
-     * Données minimales des œuvres pour le script des visuels (site.js) :
-     * salle, graine, dimensions, forme et photos réelles.
-     */
-    #[AsTwigFunction('fc_oeuvres_json', isSafe: ['html'])]
-    public function oeuvresJson(): string
+    /** L'œuvre qui sert de couverture à une salle (à défaut, sa première œuvre). */
+    #[AsTwigFunction('fc_couverture')]
+    public function couverture(Salle $salle): ?Oeuvre
     {
-        $data = [];
-        foreach ($this->oeuvres->findOrdonnees() as $o) {
-            $data[$o->getSlug()] = [
-                'id' => $o->getSlug(),
-                'titre' => $o->getTitre(),
-                'collection' => $o->getSalle()?->getSlug(),
-                'seed' => $o->getSeed(),
-                'forme' => $o->getForme(),
-                'dimensions' => ['l' => $o->getLargeur(), 'h' => $o->getHauteur()],
-                'photos' => array_map(fn (string $p) => $this->assets->getUrl($p), $o->getPhotos()),
-            ];
+        if ($salle->getCouverture() && ($o = $this->oeuvres->findOneBy(['slug' => $salle->getCouverture()]))) {
+            return $o;
+        }
+        if ($o = $salle->getOeuvres()->first()) {
+            return $o;
+        }
+        foreach ($salle->getEnfants() as $enfant) {
+            if ($o = $enfant->getOeuvres()->first()) {
+                return $o;
+            }
         }
 
-        return json_encode($data, \JSON_UNESCAPED_UNICODE | \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_THROW_ON_ERROR);
+        return null;
     }
 }

@@ -1,0 +1,55 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block titre %}Catégories{% endblock %}
+
+{% macro actions(s) %}
+  <div class="outils-rangee">
+    <a class="btn btn-ghost btn-sm" href="{{ path('admin_categorie_edit', { id: s.id }) }}">{{ _self.i('crayon') }} Modifier</a>
+    <details class="menu">
+      <summary class="btn btn-icone" aria-label="Plus d'actions">{{ _self.i('plus-points') }}</summary>
+      <div class="liste vers-bas">
+        {% if not s.parent %}<a href="{{ path('admin_categorie_new', { parent: s.id }) }}">{{ _self.i('plus') }} Ajouter une sous-catégorie</a>{% endif %}
+        <a href="{{ path('admin_oeuvre_new', { categorie: s.id }) }}">{{ _self.i('image') }} Ajouter une œuvre ici</a>
+        <a href="{{ path('galerie', { salle: s.slug }) }}" target="_blank" rel="noopener">{{ _self.i('oeil') }} Voir sur le site</a>
+        <hr>
+        <form method="post" action="{{ path('admin_categorie_delete', { id: s.id }) }}" data-confirmer="La catégorie « {{ s.nom }} » sera supprimée. Elle doit être vide : ses œuvres ne sont jamais supprimées avec elle." data-titre="Supprimer cette catégorie ?">
+          <input type="hidden" name="_token" value="{{ csrf_token('categorie' ~ s.id) }}"><button class="danger">{{ _self.i('corbeille') }} Supprimer</button>
+        </form>
+      </div>
+    </details>
+  </div>
+{% endmacro %}
+{% macro branche(s) %}
+  <div class="arbre-groupe" data-id="{{ s.id }}">
+    <div class="rangee">
+      {{ _self.poignee(s.nom) }}
+      <div class="info"><strong>{{ s.nom }}</strong><span>{{ s.compterOeuvres }} œuvre{{ s.compterOeuvres > 1 ? 's' }}{% if s.aDesEnfants %} · {{ s.enfants|length }} sous-catégorie{{ s.enfants|length > 1 ? 's' }}{% endif %}{% if not s.parent and s.accroche %} · {{ s.accroche }}{% endif %}</span></div>
+      {{ _self.actions(s) }}
+    </div>
+    <div class="arbre-enfants">{% for e in s.enfants %}{{ _self.branche(e) }}{% endfor %}</div>
+  </div>
+{% endmacro %}
+{% macro poignee(nom) %}<button type="button" class="poignee" aria-label="Déplacer « {{ nom }} » : glissez, ou utilisez les flèches du clavier : haut et bas pour l’ordre, droite et gauche pour la ranger dans une catégorie ou l’en sortir" title="Glisser pour changer l'ordre"><svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></button>{% endmacro %}
+{% macro i(nom) %}<svg class="i" aria-hidden="true"><use href="#i-{{ nom }}"/></svg>{% endmacro %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div>
+      <h1>Catégories</h1>
+      <p>Les catégories rangent vos œuvres dans la galerie, comme les salles d'un musée. Une catégorie peut contenir des sous-catégories.</p>
+    </div>
+    <div class="actions"><a class="btn btn-or" href="{{ path('admin_categorie_new') }}">{{ m.icone('plus') }} Nouvelle catégorie</a></div>
+  </div>
+
+  {% if categories is empty %}
+    <div class="vide">{{ m.icone('dossier') }}<h2>Aucune catégorie</h2><p>Créez votre première catégorie, par exemple « Océan » ou « Aquarelle ».</p>
+      <a class="btn btn-or" href="{{ path('admin_categorie_new') }}">{{ m.icone('plus') }} Créer une catégorie</a></div>
+  {% else %}
+    <p class="astuce-tri">{{ _self.i('idee') }}<span>Pour changer l'ordre, attrapez la poignée <b class="poignee-mini">⋮⋮</b> d'une catégorie et glissez-la à sa nouvelle place. Une catégorie sans sous-catégories peut aussi être déposée dans une autre, ou en être sortie. C'est enregistré tout de suite.</span></p>
+    <div class="arbre" data-tri data-jeton="{{ csrf_token('categories_ordre') }}" data-url="{{ path('admin_categories_ordre') }}">
+      {% for c in categories %}
+        {{ _self.branche(c) }}
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{# Thème de formulaire de l'administration : un champ = une étiquette, la saisie, une aide, les erreurs #}
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+  <div class="field{% if errors|length %} has-error{% endif %}{% if row_attr.class is defined %} {{ row_attr.class }}{% endif %}">
+    {{ form_label(form) }}
+    {{ form_widget(form) }}
+    {{ form_help(form) }}
+    {{ form_errors(form) }}
+  </div>
+{% endblock %}
+
+{% block checkbox_row %}
+  <div class="field field-check{% if errors|length %} has-error{% endif %}">
+    <label class="check">{{ form_widget(form) }}<span>{{ label|trans }}{% if help %}<br><small class="help-text">{{ help }}</small>{% endif %}</span></label>
+    {{ form_errors(form) }}
+  </div>
+{% endblock %}
+
+{% block form_help %}
+  {%- if help is not empty -%}<p id="{{ id }}_help" class="help-text">{{ help }}</p>{%- endif -%}
+{% endblock %}
+
+{% block form_errors %}
+  {% if errors|length > 0 %}<ul class="field-errors">{% for e in errors %}<li>{{ e.message }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}
+
+{% block hidden_row %}{{ form_widget(form) }}{% endblock %}

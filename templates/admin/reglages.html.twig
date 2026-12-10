@@ -1,0 +1,23 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% form_theme form 'admin/form_theme.html.twig' %}
+{% block titre %}Réglages du site{% endblock %}
+
+{% block corps %}
+  <div class="page-tete"><div><h1>Réglages du site</h1><p>Les informations générales : nom, contact, réseaux sociaux.</p></div></div>
+  {{ form_start(form) }}
+    <div class="grille g2">
+      <section class="card">
+        <h2>Mon atelier</h2><p class="card-sous">Ce qui s'affiche en haut et en bas de toutes les pages.</p>
+        {{ form_row(form.nom) }}{{ form_row(form.accroche) }}{{ form_row(form.artiste) }}{{ form_row(form.atelier) }}{{ form_row(form.email) }}
+      </section>
+      <section class="card">
+        <h2>Mes réseaux</h2><p class="card-sous">Les liens vers vos pages. Laissez vide ou « # » si vous n'en avez pas.</p>
+        {{ form_row(form.instagram) }}{{ form_row(form.facebook) }}{{ form_row(form.pinterest) }}
+        <h2 style="margin-top:1.6rem">Mise en ligne</h2>
+        {{ form_row(form.ebauche) }}
+      </section>
+    </div>
+    <p style="margin-top:1.4rem"><button class="btn btn-or" type="submit">{{ m.icone('valider') }} Enregistrer les réglages</button></p>
+  {{ form_end(form) }}
+{% endblock %}

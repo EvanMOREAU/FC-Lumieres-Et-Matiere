@@ -7,13 +7,13 @@
         <div class="reseaux">{{ include('partials/_reseaux.html.twig') }}</div>
       </div>
       <div>
-        <h4>Les galeries</h4>
+        <h4>{{ fc('pied.les-galeries', 'Les galeries') }}</h4>
         <ul>
           {% for s in fc_salles() %}<li><a href="{{ path('galerie', { salle: s.slug }) }}">{{ s.nom }}</a></li>{% endfor %}
         </ul>
       </div>
       <div>
-        <h4>Découvrir</h4>
+        <h4>{{ fc('pied.decouvrir', 'Découvrir') }}</h4>
         <ul>
           <li><a href="{{ path('galerie', { regard: 'disponible' }) }}">Œuvres disponibles</a></li>
           <li><a href="{{ path('prive') }}">Collections privées</a></li>
@@ -24,8 +24,8 @@
         </ul>
       </div>
       <div id="lettre">
-        <h4>Lettre de l'atelier</h4>
-        <p>Nouvelles œuvres et expositions, quelques fois par an.</p>
+        <h4>{{ fc('pied.lettre-de-atelier', 'Lettre de l\'atelier') }}</h4>
+        <p>{{ fc('pied.nouvelles-uvres-et-expositions', 'Nouvelles œuvres et expositions, quelques fois par an.') }}</p>
         {% set lettre_ok = app.flashes('lettre_ok') %}
         {% set lettre_erreur = app.flashes('lettre_erreur') %}
         <form class="lettre" method="post" action="{{ path('lettre') }}">

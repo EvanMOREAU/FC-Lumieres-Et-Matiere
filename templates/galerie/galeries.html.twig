@@ -3,26 +3,19 @@
 {% block title %}Galeries — {{ marque.nom }}{% endblock %}
 {% block description %}Les galeries de {{ marque.nom }} : {{ salles|map(s => s.nom)|join(', ') }}.{% endblock %}
 
-{% macro porte(o, titre, texte, href, lien) %}
-  <a class="porte reveal" href="{{ href }}">
-    <div class="cadre{% if o.estRonde %} is-rond{% endif %}">{{ include('partials/_art.html.twig', { o: o }) }}</div>
-    <div><h2>{{ titre }}</h2><p>{{ texte }}</p><span class="lien">{{ lien }} <span class="fleche">→</span></span></div>
-  </a>
-{% endmacro %}
-
 {% block body %}
   <header class="page-tete page-tete--compacte centre">
     <div class="wrap">
-      <p class="eyebrow centre">Les galeries</p>
-      <h1>Découvrez mes univers artistiques</h1>
-      <p class="lead doux" style="margin-inline:auto">Six salles, six façons de regarder la lumière. Entrez dans celle qui vous appelle.</p>
+      <p class="eyebrow centre">{{ fc('galeries.les-galeries', 'Les galeries') }}</p>
+      <h1>{{ fc('galeries.decouvrez-mes-univers-artistiques', 'Découvrez mes univers artistiques') }}</h1>
+      <p class="lead doux" style="margin-inline:auto">{{ fc('galeries.six-salles-six-facons', 'Six salles, six façons de regarder la lumière. Entrez dans celle qui vous appelle.') }}</p>
     </div>
   </header>
 
   <section class="section" style="padding-top:clamp(1.5rem,3vw,2.5rem);padding-bottom:clamp(3rem,6vw,5rem)">
     <div class="wrap">
       <div class="salles salles--grille">
-        {% for s in salles %}{{ include('partials/_salle.html.twig', { s: s, i: loop.index0 }) }}{% endfor %}
+        {% for s in salles %}{{ include('partials/_salle.html.twig', { s: s, i: loop.index0, couverture: fc_couverture(s) }) }}{% endfor %}
       </div>
     </div>
   </section>
@@ -31,8 +24,18 @@
     <div class="wrap">
       <div class="fil-v"></div>
       <div class="portes">
-        {% if porteDispo %}{{ _self.porte(porteDispo, 'Œuvres disponibles', nbDispo ~ ' œuvres attendent encore leur mur.', path('galerie', { regard: 'disponible' }), 'Voir les œuvres') }}{% endif %}
-        {% if portePrive %}{{ _self.porte(portePrive, 'Collections privées', nbPrives ~ ' œuvres ont trouvé leur maison. Leur parcours.', path('prive'), 'Suivre leur parcours') }}{% endif %}
+        {% if porteDispo %}
+          <a class="porte reveal" href="{{ path('galerie', { regard: 'disponible' }) }}">
+            <div class="cadre{% if porteDispo.estRonde %} is-rond{% endif %}">{{ include('partials/_art.html.twig', { o: porteDispo }) }}</div>
+            <div><h2>{{ fc('galeries.uvres-disponibles', 'Œuvres disponibles') }}</h2><p>{{ dispo|length }} œuvres attendent encore leur mur.</p><span class="lien">Voir les œuvres <span class="fleche">→</span></span></div>
+          </a>
+        {% endif %}
+        {% if portePrive %}
+          <a class="porte reveal" href="{{ path('prive') }}">
+            <div class="cadre{% if portePrive.estRonde %} is-rond{% endif %}">{{ include('partials/_art.html.twig', { o: portePrive }) }}</div>
+            <div><h2>{{ fc('galeries.collections-privees', 'Collections privées') }}</h2><p>{{ prives|length }} œuvres ont trouvé leur maison. Leur parcours.</p><span class="lien">Suivre leur parcours <span class="fleche">→</span></span></div>
+          </a>
+        {% endif %}
       </div>
       <p class="centre" style="margin-top:3rem"><a class="lien" href="{{ path('commandes') }}">Ou imaginer une création sur commande <span class="fleche">→</span></a></p>
     </div>

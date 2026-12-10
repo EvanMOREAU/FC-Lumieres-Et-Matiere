@@ -1,0 +1,27 @@
+/* Page de l'éditeur visuel : la barre du haut et le cadre qui contient le site */
+.editeur-page { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #dcd6ca; }
+.ed-barre {
+  display: flex; align-items: center; gap: .8rem; padding: .6rem 1rem; background: var(--brand); color: #fff;
+  box-shadow: 0 2px 14px rgba(0,0,0,.25); z-index: 5;
+}
+.ed-barre .btn-ghost { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); color: #fff; }
+.ed-barre .btn-ghost:hover { background: rgba(255,255,255,.2); }
+.ed-page { flex: 1; max-width: 420px; }
+.ed-page select { min-height: 42px; padding-block: .4rem; background-color: #fff; border: 0; }
+.ed-appareils { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.12); }
+.ed-appareils button { width: 40px; height: 36px; border: 0; border-radius: 999px; background: none; color: #fff; font-size: 1.05rem; cursor: pointer; }
+.ed-appareils button[aria-pressed="true"] { background: #fff; color: var(--brand); }
+.ed-etat { margin-left: auto; min-width: 11em; text-align: right; font-size: .95rem; color: #cfe0d6; transition: opacity .4s; }
+.ed-etat.erreur { color: #ffc9c4; }
+.ed-scene { flex: 1; display: flex; justify-content: center; align-items: stretch; overflow: auto; padding: 0; }
+.ed-scene iframe { width: 100%; height: 100%; border: 0; background: #fff; transition: width .3s ease; }
+.ed-scene.tablette { padding: 1rem 0; } .ed-scene.tablette iframe { width: 820px; max-width: 100%; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.ed-scene.mobile { padding: 1rem 0; } .ed-scene.mobile iframe { width: 390px; max-width: 100%; border-radius: 22px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.ed-guide { width: min(92vw, 520px); }
+@media (max-width: 800px) { .ed-txt { display: none; } .ed-appareils { display: none; } .ed-etat { display: none; } }
+
+.ed-appareils button { display: grid; place-items: center; }
+.ed-appareils button .i { width: 1.25rem; height: 1.25rem; }
+.ed-page { min-width: min(340px, 40vw); }
+.ed-page .sel-bouton { min-height: 46px; font-size: 1.05rem; }
+.ed-page .sel-liste { max-height: min(70vh, 520px); }

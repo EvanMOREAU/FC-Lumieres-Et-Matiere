@@ -1,14 +1,14 @@
 {% extends 'base.html.twig' %}
 {% block page %}galeries{% endblock %}
 {% block title %}Collections privées — {{ marque.nom }}{% endblock %}
-{% block description %}Les œuvres de {{ marque.nom }} qui ont rejoint une collection privée, et leur parcours.{% endblock %}
+{% block description %}Les œuvres de {{ marque.nom }} qui ont trouvé leur maison : leur parcours, et ce qu'en disent leurs collectionneurs.{% endblock %}
 
 {% block body %}
   <header class="page-tete">
     <div class="wrap wrap--etroit centre">
       <p class="eyebrow centre"><a href="{{ path('galeries') }}">Les galeries</a></p>
-      <h1>Collections privées</h1>
-      <p class="lead doux" style="margin-inline:auto">Ces œuvres ont trouvé leur maison. Elles restent ici pour raconter leur parcours : d'où elles viennent, où elles vivent aujourd'hui, et ce qu'en disent ceux qui les regardent chaque jour.</p>
+      <h1>{{ fc('prive.collections-privees', 'Collections privées') }}</h1>
+      <p class="lead doux" style="margin-inline:auto">{{ fc('prive.ces-uvres-ont-trouve', 'Ces œuvres ont trouvé leur maison. Elles restent ici pour raconter leur parcours : d\'où elles viennent, où elles vivent aujourd\'hui, et ce qu\'en disent ceux qui les regardent chaque jour.') }}</p>
     </div>
   </header>
 
@@ -21,9 +21,9 @@
               <a class="cadre{% if o.estRonde %} is-rond{% endif %}" href="{{ path('oeuvre', { slug: o.slug }) }}" aria-label="Voir la fiche de {{ o.titre }}">
                 {{ include('partials/_art.html.twig', { o: o }) }}</a>
               {% if o.photo('situation') %}
-                <img src="{{ asset(o.photo('situation')) }}" alt="{{ o.titre }} chez son collectionneur">
+                <img src="{{ o.photo('situation') }}" alt="{{ o.titre }} chez son collectionneur">
               {% else %}
-                <div class="photo-a-fournir" style="aspect-ratio:4/5"><strong>Photo à fournir</strong>L'œuvre chez son collectionneur</div>
+                {{ include('partials/_photo.html.twig', { cle: 'prive.photo-uvre-chez-son-collectionneur', titre: 'Photo à fournir', detail: 'L\'œuvre chez son collectionneur', classe: '', style: 'aspect-ratio:4/5' }) }}
               {% endif %}
             </div>
             <div>
@@ -32,11 +32,11 @@
               <span class="statut statut--{{ o.statut.value }}">{{ o.statut.label }}</span>
               <dl>
                 <div><dt>Créée en</dt><dd>{{ o.annee }}</dd></div>
-                <div><dt>{{ o.statut.value == 'commande' ? 'Commandée en' : 'Acquise en' }}</dt><dd>{{ o.parcoursAnnee ?? '—' }}</dd></div>
-                <div><dt>Vit aujourd'hui</dt><dd>{{ o.parcoursLieu ?? '—' }}</dd></div>
-                <div><dt>Dimensions</dt><dd>{{ o|dims(false) }}</dd></div>
+                <div><dt>{{ o.statut.value == 'commande' ? 'Commandée en' : 'Acquise en' }}</dt><dd>{{ o.parcoursAnnee }}</dd></div>
+                <div><dt>Vit aujourd'hui</dt><dd>{{ o.parcoursLieu }}</dd></div>
+                <div><dt>Dimensions</dt><dd>{{ o.largeur|nombre }} × {{ o.hauteur|nombre }} cm</dd></div>
               </dl>
-              {% if o.parcoursMot %}<blockquote>{{ o.parcoursMot }}</blockquote>{% endif %}
+              <blockquote>{{ o.parcoursMot }}</blockquote>
               <a class="lien" href="{{ path('oeuvre', { slug: o.slug }) }}">L'histoire de l'œuvre <span class="fleche">→</span></a>
             </div>
           </article>
@@ -47,9 +47,9 @@
 
   <section class="section section--sable centre">
     <div class="wrap wrap--etroit">
-      <p class="eyebrow centre">Une œuvre vous a touché ?</p>
-      <h2>Imaginer une œuvre proche</h2>
-      <p class="lead doux" style="margin-inline:auto">Chaque œuvre est unique et ne sera pas reproduite, mais une création dans le même esprit peut naître pour votre intérieur.</p>
+      <p class="eyebrow centre">{{ fc('prive.une-uvre-vous-touche', 'Une œuvre vous a touché ?') }}</p>
+      <h2>{{ fc('prive.imaginer-une-uvre-proche', 'Imaginer une œuvre proche') }}</h2>
+      <p class="lead doux" style="margin-inline:auto">{{ fc('prive.chaque-uvre-est-unique', 'Chaque œuvre est unique et ne sera pas reproduite, mais une création dans le même esprit peut naître pour votre intérieur.') }}</p>
       <a class="btn" href="{{ path('commandes') }}">Créations sur commande</a>
     </div>
   </section>

@@ -23,6 +23,15 @@ class ExpositionRepository extends ServiceEntityRepository
             ->getQuery()->getResult();
     }
 
+    /** @return Exposition[] expositions passées, la plus récente d'abord */
+    public function findPassees(): array
+    {
+        return $this->createQueryBuilder('e')
+            ->where('e.fin < :aujourdhui')->setParameter('aujourdhui', new \DateTimeImmutable('today'), 'date_immutable')
+            ->orderBy('e.debut', 'DESC')
+            ->getQuery()->getResult();
+    }
+
     public function findProchaine(): ?Exposition
     {
         return $this->findAVenir()[0] ?? null;

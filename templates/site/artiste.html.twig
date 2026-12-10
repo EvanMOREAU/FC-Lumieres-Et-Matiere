@@ -1,20 +1,17 @@
 {% extends 'base.html.twig' %}
 {% block page %}artiste{% endblock %}
 {% block title %}L'artiste — {{ marque.nom }}{% endblock %}
-{% block description %}Rencontrer l'artiste de FC Lumière & Matière : son parcours, ses inspirations, son rapport à la lumière et à la matière.{% endblock %}
+{% block description %}Rencontrer l'artiste de {{ marque.nom }} : son parcours, ses inspirations, sa manière de peindre la lumière dans la matière.{% endblock %}
 
 {% block body %}
   <section class="section" style="padding-top:clamp(3rem,7vw,5.5rem)">
     <div class="wrap duo">
-      <div class="photo-a-fournir reveal" style="aspect-ratio:4/5;border-radius:999px 999px 6px 6px">
-        <strong>Photo à fournir</strong>
-        Portrait de l'artiste dans son atelier,<br>lumière naturelle
-      </div>
+      {{ include('partials/_photo.html.twig', { cle: 'artiste.photo-portrait-de-artiste-dans', titre: 'Photo à fournir', detail: 'Portrait de l\'artiste dans son atelier,<br>lumière naturelle', classe: 'reveal', style: 'aspect-ratio:4/5;border-radius:999px 999px 6px 6px' }) }}
       <div>
-        <p class="eyebrow">L'artiste</p>
-        <h1>Peindre ce que la lumière fait à la matière</h1>
-        <p class="lead">Je m'appelle {{ marque.artiste }}. Je vis et je travaille en Normandie, là où le ciel change dix fois par jour.</p>
-        <p>[Parcours de l'artiste : comment elle est venue à la peinture, puis à la résine.] La résine est une matière vivante : elle coule, choisit en partie son propre chemin, et capte la lumière comme une eau immobile. Chaque tableau est un dialogue entre ce que je décide et ce que la matière propose.</p>
+        <p class="eyebrow">{{ fc('artiste.artiste', 'L\'artiste') }}</p>
+        <h1>{{ fc('artiste.peindre-ce-que-la', 'Peindre ce que la lumière fait à la matière') }}</h1>
+        <p class="lead">{{ fc('artiste.je-appelle-prenom-nom', 'Je m\'appelle [Prénom Nom]. Je vis et je travaille en Normandie, là où le ciel change dix fois par jour.') }}</p>
+        <p>{{ fc('artiste.parcours-de-artiste-comment', '[Parcours de l\'artiste : comment elle est venue à la peinture, puis à la résine.] La résine est une matière vivante : elle coule, choisit en partie son propre chemin, et capte la lumière comme une eau immobile. Chaque tableau est un dialogue entre ce que je décide et ce que la matière propose.') }}</p>
       </div>
     </div>
   </section>
@@ -22,8 +19,8 @@
   <section class="section section--sable citation">
     <div class="wrap">
       <div class="fil fil--perle" style="max-width:420px;margin:0 auto"></div>
-      <blockquote class="reveal">« Je ne cherche pas à reproduire la mer. Je cherche à retrouver ce qu'on ressent devant elle. »</blockquote>
-      <p class="doux">[Citation de l'artiste — à confirmer]</p>
+      <blockquote class="reveal">{{ fc('artiste.je-ne-cherche-pas', '« Je ne cherche pas à reproduire la mer. Je cherche à retrouver ce qu\'on ressent devant elle. »') }}</blockquote>
+      <p class="doux">{{ fc('artiste.citation-de-artiste-confirmer', '[Citation de l\'artiste — à confirmer]') }}</p>
       <div class="fil fil--perle" style="max-width:420px;margin:0 auto"></div>
     </div>
   </section>
@@ -32,24 +29,24 @@
     <div class="wrap">
       <div class="fil-v"></div>
       <div class="section-tete">
-        <p class="eyebrow">Inspirations</p>
-        <h2 id="titre-inspi">Ce qui nourrit les œuvres</h2>
+        <p class="eyebrow">{{ fc('artiste.inspirations', 'Inspirations') }}</p>
+        <h2 id="titre-inspi">{{ fc('artiste.ce-qui-nourrit-les', 'Ce qui nourrit les œuvres') }}</h2>
       </div>
       <div class="trio">
         <article class="reveal">
-          <div class="photo-a-fournir" style="aspect-ratio:16/10;margin-bottom:1.4rem"><strong>Photo à fournir</strong>Le littoral normand</div>
-          <h3>Le littoral</h3>
-          <p class="doux">Les marées, les galets, l'écume qui dessine sur le sable. La mer est le premier atelier.</p>
+          {{ include('partials/_photo.html.twig', { cle: 'artiste.photo-le-littoral-normand', titre: 'Photo à fournir', detail: 'Le littoral normand', classe: '', style: 'aspect-ratio:16/10;margin-bottom:1.4rem' }) }}
+          <h3>{{ fc('artiste.le-littoral', 'Le littoral') }}</h3>
+          <p class="doux">{{ fc('artiste.les-marees-les-galets', 'Les marées, les galets, l\'écume qui dessine sur le sable. La mer est le premier atelier.') }}</p>
         </article>
         <article class="reveal" data-delay="1">
-          <div class="photo-a-fournir" style="aspect-ratio:16/10;margin-bottom:1.4rem"><strong>Photo à fournir</strong>Pierres, géodes, minéraux</div>
-          <h3>Le cœur des pierres</h3>
-          <p class="doux">Agates, géodes, quartz : la beauté cachée à l'intérieur de la matière, révélée quand on l'ouvre.</p>
+          {{ include('partials/_photo.html.twig', { cle: 'artiste.photo-pierres-geodes-mineraux', titre: 'Photo à fournir', detail: 'Pierres, géodes, minéraux', classe: '', style: 'aspect-ratio:16/10;margin-bottom:1.4rem' }) }}
+          <h3>{{ fc('artiste.le-cur-des-pierres', 'Le cœur des pierres') }}</h3>
+          <p class="doux">{{ fc('artiste.agates-geodes-quartz-la', 'Agates, géodes, quartz : la beauté cachée à l\'intérieur de la matière, révélée quand on l\'ouvre.') }}</p>
         </article>
         <article class="reveal" data-delay="2">
-          <div class="photo-a-fournir" style="aspect-ratio:16/10;margin-bottom:1.4rem"><strong>Photo à fournir</strong>Un ciel à l'aube ou au crépuscule</div>
-          <h3>Les heures du ciel</h3>
-          <p class="doux">Ces minutes, à l'aube ou au crépuscule, où tout bascule. Peindre l'instant avant qu'il ne disparaisse.</p>
+          {{ include('partials/_photo.html.twig', { cle: 'artiste.photo-un-ciel-aube-ou', titre: 'Photo à fournir', detail: 'Un ciel à l\'aube ou au crépuscule', classe: '', style: 'aspect-ratio:16/10;margin-bottom:1.4rem' }) }}
+          <h3>{{ fc('artiste.les-heures-du-ciel', 'Les heures du ciel') }}</h3>
+          <p class="doux">{{ fc('artiste.ces-minutes-aube-ou', 'Ces minutes, à l\'aube ou au crépuscule, où tout bascule. Peindre l\'instant avant qu\'il ne disparaisse.') }}</p>
         </article>
       </div>
     </div>
@@ -58,16 +55,16 @@
   <section class="section section--nacre-clair" aria-labelledby="titre-parcours">
     <div class="wrap duo" style="align-items:start">
       <div>
-        <p class="eyebrow">Parcours</p>
-        <h2 id="titre-parcours">Quelques repères</h2>
-        <p class="doux">Les étapes marquantes du parcours, à compléter par l'artiste.</p>
+        <p class="eyebrow">{{ fc('artiste.parcours', 'Parcours') }}</p>
+        <h2 id="titre-parcours">{{ fc('artiste.quelques-reperes', 'Quelques repères') }}</h2>
+        <p class="doux">{{ fc('artiste.les-etapes-marquantes-du', 'Les étapes marquantes du parcours, à compléter par l\'artiste.') }}</p>
       </div>
       <ol class="chrono">
-        <li class="reveal"><b>[Année]</b><span>[Premières peintures]</span></li>
-        <li class="reveal"><b>[Année]</b><span>[Découverte de la résine]</span></li>
-        <li class="reveal"><b>[Année]</b><span>[Ouverture de l'atelier]</span></li>
-        <li class="reveal"><b>[Année]</b><span>[Première exposition]</span></li>
-        <li class="reveal"><b>[Année]</b><span>[Étape récente]</span></li>
+        <li class="reveal"><b>[Année]</b><span>{{ fc('artiste.premieres-peintures', '[Premières peintures]') }}</span></li>
+        <li class="reveal"><b>[Année]</b><span>{{ fc('artiste.decouverte-de-la-resine', '[Découverte de la résine]') }}</span></li>
+        <li class="reveal"><b>[Année]</b><span>{{ fc('artiste.ouverture-de-atelier', '[Ouverture de l\'atelier]') }}</span></li>
+        <li class="reveal"><b>[Année]</b><span>{{ fc('artiste.premiere-exposition', '[Première exposition]') }}</span></li>
+        <li class="reveal"><b>[Année]</b><span>{{ fc('artiste.etape-recente', '[Étape récente]') }}</span></li>
       </ol>
     </div>
   </section>
@@ -75,9 +72,9 @@
   <section class="section centre">
     <div class="wrap wrap--etroit">
       <div class="fil-v"></div>
-      <p class="eyebrow centre">Continuer</p>
-      <h2>Voir naître une œuvre</h2>
-      <p class="lead doux" style="margin-inline:auto">Les matières, les gestes, les temps de séchage : entrez dans l'atelier.</p>
+      <p class="eyebrow centre">{{ fc('artiste.continuer', 'Continuer') }}</p>
+      <h2>{{ fc('artiste.voir-naitre-une-uvre', 'Voir naître une œuvre') }}</h2>
+      <p class="lead doux" style="margin-inline:auto">{{ fc('artiste.les-matieres-les-gestes', 'Les matières, les gestes, les temps de séchage : entrez dans l\'atelier.') }}</p>
       <a class="btn" href="{{ path('atelier') }}">Les secrets de l'atelier</a>
     </div>
   </section>

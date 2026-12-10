@@ -2,7 +2,6 @@
 
 namespace App\Form;
 
-use App\Entity\Salle;
 use App\Repository\SalleRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -14,8 +13,12 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/** « Parlez-moi de votre lieu » : pièce, dimensions, univers, budget, projet. */
 class CommandeType extends AbstractType
 {
+    public const PIECES = ['Salon', 'Chambre', 'Entrée', 'Bureau, espace professionnel', 'Autre'];
+    public const BUDGETS = ['Moins de 800 €', '800 à 1 500 €', '1 500 à 3 000 €', 'Plus de 3 000 €'];
+
     public function __construct(private readonly SalleRepository $salles)
     {
     }
@@ -23,8 +26,7 @@ class CommandeType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $univers = [];
-        foreach ($this->salles->findBy([], ['position' => 'ASC']) as $s) {
-            /** @var Salle $s */
+        foreach ($this->salles->findOrdonnees() as $s) {
             $univers[$s->getNom()] = $s->getSlug();
         }
         $univers['Autre / je ne sais pas'] = 'autre';
@@ -44,13 +46,13 @@ class CommandeType extends AbstractType
                 'label' => 'Pour quelle pièce ?',
                 'required' => false,
                 'placeholder' => 'Choisir…',
-                'choices' => array_combine($p = ['Salon', 'Chambre', 'Entrée', 'Bureau, espace professionnel', 'Autre'], $p),
+                'choices' => array_combine(self::PIECES, self::PIECES),
             ])
             ->add('dimensions', TextType::class, [
                 'label' => 'Dimensions souhaitées',
                 'required' => false,
                 'attr' => ['placeholder' => 'ex. 120 × 60 cm, ou « à définir »'],
-                'constraints' => [new Assert\Length(max: 120)],
+                'constraints' => [new Assert\Length(max: 200)],
             ])
             ->add('univers', ChoiceType::class, [
                 'label' => 'Univers qui vous inspire',
@@ -62,7 +64,7 @@ class CommandeType extends AbstractType
                 'label' => 'Budget envisagé',
                 'required' => false,
                 'placeholder' => 'Je ne sais pas encore',
-                'choices' => array_combine($b = ['Moins de 800 €', '800 à 1 500 €', '1 500 à 3 000 €', 'Plus de 3 000 €'], $b),
+                'choices' => array_combine(self::BUDGETS, self::BUDGETS),
             ])
             ->add('message', TextareaType::class, [
                 'label' => 'Votre projet, vos couleurs, vos souvenirs',

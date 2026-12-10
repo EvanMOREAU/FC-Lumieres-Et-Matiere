@@ -5,8 +5,8 @@
   {# 1. Le seuil : logo, phrase, et l'œuvre phare dès le premier écran #}
   <section class="seuil centre">
     <div class="seuil-logo reveal"><img src="{{ asset('images/logo.jpg') }}" alt="{{ marque.nom }} — {{ marque.accroche }}" width="108" height="108"></div>
-    <h1 class="reveal" data-delay="1">Là où la lumière rencontre la matière, <em>naît l'émotion.</em></h1>
-    <p class="sous reveal" data-delay="2"><span>Art fluide contemporain</span><span>Œuvres originales</span><span>Normandie</span></p>
+    <h1 class="reveal" data-delay="1">{{ fc('accueil.la-ou-la-lumiere', 'Là où la lumière rencontre la matière, <em>naît l\'émotion.</em>') }}</h1>
+    <p class="sous reveal" data-delay="2"><span>{{ fc('accueil.sous-1', 'Art fluide contemporain') }}</span><span>{{ fc('accueil.sous-2', 'Œuvres originales') }}</span><span>{{ fc('accueil.sous-3', 'Normandie') }}</span></p>
 
     {% if phare %}
       <a class="seuil-oeuvre cadre cadre--or reveal" data-delay="2" href="{{ path('oeuvre', { slug: phare.slug }) }}" aria-label="Voir l'œuvre {{ phare.titre }}">
@@ -14,7 +14,7 @@
       </a>
       <p class="seuil-cartel reveal" data-delay="3">
         <strong>{{ phare.titre }}</strong>
-        <span>{{ phare.technique }} · {{ phare|dims(false) }}</span>
+        <span>{{ phare.technique|split(',')|slice(0, 3)|join(',') }} · {{ phare.largeur|nombre }} × {{ phare.hauteur|nombre }} cm</span>
         <span class="statut statut--{{ phare.statut.value }}">{{ phare.statut.court }}</span>
       </p>
     {% endif %}
@@ -30,11 +30,11 @@
       <div class="fil-v"></div>
       <div class="intention">
         <div class="reveal">
-          <p class="eyebrow">L'intention</p>
+          <p class="eyebrow">{{ fc('accueil.intention', 'L\'intention') }}</p>
         </div>
         <div>
-          <p class="poeme reveal">Je peins la mer quand elle se retire, la pierre quand elle s'ouvre, le ciel quand il hésite. <em>La résine garde ces instants</em> et la lumière, chaque jour, les fait renaître autrement.</p>
-          <p class="signature reveal" data-delay="1">— {{ marque.signature }}</p>
+          <p class="poeme reveal">{{ fc('accueil.je-peins-la-mer', 'Je peins la mer quand elle se retire, la pierre quand elle s\'ouvre, le ciel quand il hésite. <em>La résine garde ces instants</em> et la lumière, chaque jour, les fait renaître autrement.') }}</p>
+          <p class="signature reveal" data-delay="1">{{ fc('accueil.prenom-de-artiste', '— [Prénom de l\'artiste]') }}</p>
           <a class="lien reveal" data-delay="2" href="{{ path('artiste') }}">Rencontrer l'artiste <span class="fleche">→</span></a>
         </div>
       </div>
@@ -46,12 +46,12 @@
     <div class="wrap">
       <div class="fil-v"></div>
       <div class="section-tete centre">
-        <p class="eyebrow centre">Les collections</p>
-        <h2 id="titre-salles">Découvrez mes univers artistiques</h2>
-        <p class="doux">Chaque collection est une salle de la galerie. Prenez le temps d'y entrer.</p>
+        <p class="eyebrow centre">{{ fc('accueil.les-collections', 'Les collections') }}</p>
+        <h2 id="titre-salles">{{ fc('accueil.decouvrez-mes-univers-artistiques', 'Découvrez mes univers artistiques') }}</h2>
+        <p class="doux">{{ fc('accueil.chaque-collection-est-une', 'Chaque collection est une salle de la galerie. Prenez le temps d\'y entrer.') }}</p>
       </div>
       <div class="salles">
-        {% for s in salles %}{{ include('partials/_salle.html.twig', { s: s, i: loop.index0 }) }}{% endfor %}
+        {% for s in salles %}{{ include('partials/_salle.html.twig', { s: s, i: loop.index0, couverture: fc_couverture(s) }) }}{% endfor %}
       </div>
     </div>
   </section>
@@ -61,8 +61,8 @@
     <div class="wrap">
       <div class="fil-v"></div>
       <div class="section-tete">
-        <p class="eyebrow">Œuvres choisies</p>
-        <h2 id="titre-choix">Sur les murs en ce moment</h2>
+        <p class="eyebrow">{{ fc('accueil.uvres-choisies', 'Œuvres choisies') }}</p>
+        <h2 id="titre-choix">{{ fc('accueil.sur-les-murs-en', 'Sur les murs en ce moment') }}</h2>
       </div>
       <div class="accrochage">
         {% for o in choisies %}{{ include('partials/_carte.html.twig', { o: o }) }}{% endfor %}
@@ -75,7 +75,7 @@
   <section class="section section--sable citation">
     <div class="wrap">
       <div class="fil fil--perle" style="max-width:420px;margin:0 auto"></div>
-      <blockquote class="reveal">Chaque œuvre est unique. La lumière en révèle chaque jour une nouvelle facette.</blockquote>
+      <blockquote class="reveal">{{ fc('accueil.chaque-uvre-est-unique', 'Chaque œuvre est unique. La lumière en révèle chaque jour une nouvelle facette.') }}</blockquote>
       <div class="fil fil--perle" style="max-width:420px;margin:0 auto"></div>
     </div>
   </section>
@@ -85,18 +85,15 @@
     <div class="wrap">
       <div class="fil-v"></div>
       <div class="duo">
-        <div class="photo-a-fournir reveal" style="aspect-ratio:4/5">
-          <strong>Photo à fournir</strong>
-          Les mains de l'artiste pendant une coulée de résine
-        </div>
+        {{ include('partials/_photo.html.twig', { cle: 'accueil.photo-les-mains-de-artiste', titre: 'Photo à fournir', detail: 'Les mains de l\'artiste pendant une coulée de résine', classe: 'reveal', style: 'aspect-ratio:4/5' }) }}
         <div>
-          <p class="eyebrow">Dans les secrets de mon atelier</p>
-          <h2 id="titre-atelier">La matière a son propre temps</h2>
-          <p class="lead">Une œuvre en résine se construit en plusieurs coulées, sur plusieurs semaines. Le reste, c'est la chaleur, la gravité… et beaucoup de patience.</p>
+          <p class="eyebrow">{{ fc('accueil.dans-les-secrets-de', 'Dans les secrets de mon atelier') }}</p>
+          <h2 id="titre-atelier">{{ fc('accueil.la-matiere-son-propre', 'La matière a son propre temps') }}</h2>
+          <p class="lead">{{ fc('accueil.une-uvre-en-resine', 'Une œuvre en résine se construit en plusieurs coulées, sur plusieurs semaines. Le reste, c\'est la chaleur, la gravité… et beaucoup de patience.') }}</p>
           <ul class="liste-fine">
-            <li><b>I</b><span>Le fond, le sable et les premiers reliefs</span></li>
-            <li><b>II</b><span>Les coulées de résine pigmentée, couche après couche</span></li>
-            <li><b>III</b><span>La feuille d'or, posée à la main, puis la coulée finale</span></li>
+            <li><b>I</b><span>{{ fc('accueil.le-fond-le-sable', 'Le fond, le sable et les premiers reliefs') }}</span></li>
+            <li><b>II</b><span>{{ fc('accueil.les-coulees-de-resine', 'Les coulées de résine pigmentée, couche après couche') }}</span></li>
+            <li><b>III</b><span>{{ fc('accueil.la-feuille-or-posee', 'La feuille d\'or, posée à la main, puis la coulée finale') }}</span></li>
           </ul>
           <a class="lien" href="{{ path('atelier') }}">Entrer dans l'atelier <span class="fleche">→</span></a>
         </div>
@@ -105,20 +102,20 @@
   </section>
 
   {# 7. Prochaine exposition #}
-  {% if expo %}
-  <section class="section section--nacre-clair" style="padding-block:clamp(4rem,8vw,6.5rem)" aria-labelledby="titre-expo">
-    <div class="wrap">
-      <div class="expo-bloc reveal">
-        <div class="date-grande"><span class="jour">{{ expo.debut|date('j') }}</span><span class="mois">{{ expo.debut|format_date(pattern: 'MMMM y', locale: 'fr') }}</span></div>
-        <div>
-          <p class="eyebrow" style="margin-bottom:.6rem">Prochaine exposition</p>
-          <h2 id="titre-expo" class="h3" style="margin-bottom:.3rem">{{ expo.titre }}</h2>
-          <p class="doux" style="margin:0">{{ expo.lieu }}</p>
+  {% if prochaine %}
+    <section class="section section--nacre-clair" style="padding-block:clamp(4rem,8vw,6.5rem)" aria-labelledby="titre-expo">
+      <div class="wrap">
+        <div class="expo-bloc reveal">
+          <div class="date-grande"><span class="jour">{{ prochaine.debut|date('j') }}</span><span class="mois">{{ prochaine.debut|mois_annee }}</span></div>
+          <div>
+            <p class="eyebrow" style="margin-bottom:.6rem">{{ fc('accueil.prochaine-exposition', 'Prochaine exposition') }}</p>
+            <h2 id="titre-expo" class="h3" style="margin-bottom:.3rem">{{ prochaine.titre }}</h2>
+            <p class="doux" style="margin:0">{{ prochaine.lieu }}</p>
+          </div>
+          <a class="lien" href="{{ path('expositions') }}">Tout l'agenda <span class="fleche">→</span></a>
         </div>
-        <a class="lien" href="{{ path('expositions') }}">Tout l'agenda <span class="fleche">→</span></a>
       </div>
-    </div>
-  </section>
+    </section>
   {% endif %}
 
   {# 8. Commande #}
@@ -126,9 +123,9 @@
     <div class="wrap">
       <div class="fil-v"></div>
       <div class="section-tete centre" style="margin-bottom:0">
-        <p class="eyebrow centre">Créations sur commande</p>
-        <h2 id="titre-commande">Une œuvre pensée pour votre lumière</h2>
-        <p class="lead doux" style="margin-inline:auto">Les couleurs d'une pièce, le souvenir d'un rivage, les dimensions d'un mur : chaque commande commence par une conversation et finit par une œuvre unique.</p>
+        <p class="eyebrow centre">{{ fc('accueil.creations-sur-commande', 'Créations sur commande') }}</p>
+        <h2 id="titre-commande">{{ fc('accueil.une-uvre-pensee-pour', 'Une œuvre pensée pour votre lumière') }}</h2>
+        <p class="lead doux" style="margin-inline:auto">{{ fc('accueil.les-couleurs-une-piece', 'Les couleurs d\'une pièce, le souvenir d\'un rivage, les dimensions d\'un mur : chaque commande commence par une conversation et finit par une œuvre unique.') }}</p>
         <a class="btn" href="{{ path('commandes') }}">Imaginer votre œuvre</a>
       </div>
     </div>

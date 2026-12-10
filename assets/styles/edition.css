@@ -1,0 +1,63 @@
+/* Mode édition du site : zones cliquables, barre d'outils, fenêtre de photo */
+.fc-e { cursor: text; border-radius: 4px; transition: background .2s, outline-color .2s; outline: 2px dashed transparent; outline-offset: 3px; }
+.fc-e:hover { background: rgba(201, 168, 106, .22); outline-color: #c9a86a; }
+.fc-e.fc-actif { background: #fffbe9; outline: 2px solid #a2804c; cursor: text; box-shadow: 0 0 0 6px rgba(201, 168, 106, .25); }
+.fc-edition .fc-e { -webkit-user-select: text; user-select: text; }
+.fc-montre .fc-e { outline-color: #c9a86a; background: rgba(201, 168, 106, .16); }
+.fc-montre [data-fc-img] { outline: 3px dashed #c9a86a !important; outline-offset: 4px; }
+[data-fc-img] { position: relative; cursor: pointer; }
+[data-fc-img]::after {
+  content: "📷  Changer la photo"; position: absolute; inset: auto 12px 12px auto; z-index: 3; padding: .5rem .9rem; border-radius: 999px;
+  background: #233b44; color: #fff; font: 500 .85rem/1 "Jost", system-ui, sans-serif; letter-spacing: .02em; opacity: 0; transform: translateY(6px);
+  transition: all .25s; box-shadow: 0 8px 20px -6px rgba(0, 0, 0, .5); pointer-events: none;
+}
+[data-fc-img]:hover::after, .fc-montre [data-fc-img]::after { opacity: 1; transform: none; }
+[data-fc-img]:hover { outline: 3px solid #c9a86a; outline-offset: 3px; }
+.fc-edition .reveal, .fc-edition .fil, .fc-edition .fil-v { opacity: 1 !important; transform: none !important; }
+.fc-edition .est-cache { display: none; }
+
+.fc-barre {
+  position: absolute; z-index: 9999; display: flex; align-items: center; gap: .35rem; padding: .4rem .5rem; border-radius: 14px;
+  background: #1d2d33; color: #fff; box-shadow: 0 14px 34px -8px rgba(0, 0, 0, .55); font: 400 .92rem/1 "Jost", system-ui, sans-serif;
+}
+.fc-barre[hidden] { display: none; }
+.fc-barre button {
+  display: inline-flex; align-items: center; min-height: 36px; padding: .4rem .85rem; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .1);
+  color: #fff; font: inherit; cursor: pointer;
+}
+.fc-barre button:hover { background: rgba(255, 255, 255, .2); }
+.fc-barre .fc-b { width: 36px; justify-content: center; padding: 0; }
+.fc-barre .fc-ok { background: #c9a86a; color: #1a2a30; font-weight: 600; }
+.fc-barre .fc-ok:hover { background: #d8b977; }
+.fc-barre .fc-lien { background: none; text-decoration: underline; text-underline-offset: 3px; color: #cfdde1; }
+.fc-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, .2); margin: 0 .15rem; }
+.fc-msg { max-width: 22em; padding: 0 .5rem; color: #ffd9b8; font-size: .85rem; line-height: 1.2; }
+.fc-msg:empty { display: none; }
+
+.fc-montre-bouton {
+  position: fixed; z-index: 9998; left: 14px; bottom: 14px; padding: .65rem 1rem; border: 0; border-radius: 999px; background: #233b44; color: #fff;
+  font: 500 .9rem/1 "Jost", system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 26px -8px rgba(0, 0, 0, .55);
+}
+.fc-montre-bouton:hover { background: #31525e; }
+
+.fc-modale { width: min(92vw, 480px); padding: 1.6rem; border: 0; border-radius: 20px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); font-family: "Jost", system-ui, sans-serif; color: #1d2d33; }
+.fc-modale::backdrop { background: rgba(20, 32, 37, .6); }
+.fc-modale h2 { margin: 0 0 .3rem; font: 500 1.7rem "Cormorant Garamond", Georgia, serif; }
+.fc-aide { margin: 0 0 1rem; color: #66767c; }
+.fc-depot { position: relative; display: grid; place-items: center; min-height: 200px; overflow: hidden; border: 2px dashed #d5ccbd; border-radius: 16px; background: #fbf9f5; text-align: center; cursor: pointer; color: #66767c; }
+.fc-depot:hover { border-color: #a2804c; background: #f4ecdc; }
+.fc-depot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fc-depot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #f0ebe0; }
+.fc-depot.a-photo span { display: none; }
+.fc-depot span { font-size: 1.05rem; line-height: 1.6; }
+.fc-depot span b { color: #1d2d33; font-weight: 500; }
+.fc-erreur { margin: .8rem 0 0; color: #b0413a; font-weight: 500; }
+.fc-boutons { display: flex; gap: .6rem; justify-content: flex-end; align-items: center; flex-wrap: wrap; margin-top: 1.2rem; }
+.fc-boutons button { min-height: 44px; padding: .6rem 1.2rem; border: 1.5px solid transparent; border-radius: 999px; font: 500 1rem "Jost", system-ui, sans-serif; cursor: pointer; }
+.fc-boutons .fc-ok { background: #233b44; color: #fff; }
+.fc-boutons .fc-ok:disabled { opacity: .45; cursor: not-allowed; }
+.fc-boutons .fc-non { background: #fff; border-color: #d5ccbd; color: #1d2d33; }
+.fc-boutons .fc-lien { margin-right: auto; background: none; color: #66767c; text-decoration: underline; padding-inline: 0; }
+
+.fc-lien-admin { position: fixed; z-index: 9998; right: 14px; bottom: 14px; padding: .75rem 1.1rem; border-radius: 999px; background: #c9a86a; color: #1a2a30; font: 500 .92rem/1 "Jost", system-ui, sans-serif; text-decoration: none; box-shadow: 0 10px 26px -8px rgba(0,0,0,.55); }
+.fc-lien-admin:hover { background: #d8b977; }

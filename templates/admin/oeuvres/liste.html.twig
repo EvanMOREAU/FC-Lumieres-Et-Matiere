@@ -1,0 +1,78 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block titre %}Mes œuvres{% endblock %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div>
+      <h1>Mes œuvres</h1>
+      <p>{{ oeuvres|length }} œuvre{{ oeuvres|length > 1 ? 's' }} sur votre site. Cliquez sur « Modifier » pour changer une photo, un prix ou un texte.</p>
+    </div>
+    <div class="actions"><a class="btn btn-or" href="{{ path('admin_oeuvre_new') }}">{{ m.icone('plus') }} Ajouter une œuvre</a></div>
+  </div>
+
+  {% if oeuvres is empty %}
+    <div class="vide">
+      {{ m.icone('image') }}
+      <h2>Votre galerie est vide</h2>
+      <p>Ajoutez votre première œuvre : il suffit d'une photo et d'un titre.</p>
+      <a class="btn btn-or" href="{{ path('admin_oeuvre_new') }}">{{ m.icone('plus') }} Ajouter ma première œuvre</a>
+    </div>
+  {% else %}
+    <div data-liste-oeuvres>
+      <div class="outils">
+        <div class="recherche">{{ m.icone('chercher') }}<input type="search" placeholder="Chercher une œuvre…" data-recherche aria-label="Chercher une œuvre"></div>
+        <div class="puces" role="group" aria-label="Filtrer par statut">
+          <button type="button" class="puce" data-statut-filtre="tout" aria-pressed="true">Toutes</button>
+          <button type="button" class="puce" data-statut-filtre="disponible" aria-pressed="false">Disponibles</button>
+          <button type="button" class="puce" data-statut-filtre="vendue" aria-pressed="false">Collections privées</button>
+          <button type="button" class="puce" data-statut-filtre="commande" aria-pressed="false">Sur commande</button>
+        </div>
+        <select data-filtre-categorie aria-label="Filtrer par catégorie" style="max-width:240px">
+          <option value="">Toutes les catégories</option>
+          {% for c in categories %}<option value="{{ c.slug }}">{{ c.parent ? '— ' }}{{ c.nom }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="oeuvres">
+        {% for o in oeuvres %}
+          <article class="oeuvre-carte" data-oeuvre data-titre="{{ o.titre }}" data-statut="{{ o.statut.value }}" data-categories="{{ o.salle.slugs }}">
+            <div class="vignette">
+              {{ include('partials/_art.html.twig', { o: o, libre: true }) }}
+              {% if not o.photo('ensemble') %}<span class="manque">Photo à ajouter</span>{% endif %}
+            </div>
+            <div class="corps">
+              <h3>{{ o.titre }}</h3>
+              <span class="meta">{{ o.salle.parent ? o.salle.parent.nom ~ ' › ' }}{{ o.salle.nom }}{% if o.annee %} · {{ o.annee }}{% endif %}</span>
+              <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">{{ m.statut(o) }}{% if o.estDisponible and o.prix %}<b style="font-weight:500">{{ o.prix|prix }}</b>{% endif %}</div>
+            </div>
+            <div class="pied">
+              <a class="btn btn-ghost btn-sm" href="{{ path('admin_oeuvre_edit', { id: o.id }) }}">{{ m.icone('crayon') }} Modifier</a>
+              <a class="btn btn-icone" href="{{ path('oeuvre', { slug: o.slug }) }}" target="_blank" rel="noopener" aria-label="Voir « {{ o.titre }} » sur le site" title="Voir sur le site">{{ m.icone('oeil') }}</a>
+              <details class="menu">
+                <summary class="btn btn-icone" aria-label="Plus d'actions pour {{ o.titre }}">{{ m.icone('plus-points') }}</summary>
+                <div class="liste">
+                  <small>Changer l'état</small>
+                  {% for s in enum_cases('App\\Enum\\StatutOeuvre') %}
+                    {% if s != o.statut %}
+                      <form method="post" action="{{ path('admin_oeuvre_statut', { id: o.id }) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('oeuvre' ~ o.id) }}"><input type="hidden" name="statut" value="{{ s.value }}">
+                        <button>{{ m.icone('valider') }} Marquer « {{ s.label|lower }} »</button>
+                      </form>
+                    {% endif %}
+                  {% endfor %}
+                  <hr>
+                  <form method="post" action="{{ path('admin_oeuvre_delete', { id: o.id }) }}" data-confirmer="« {{ o.titre }} » sera supprimée du site, ainsi que ses photos. Cette action est définitive." data-titre="Supprimer cette œuvre ?">
+                    <input type="hidden" name="_token" value="{{ csrf_token('oeuvre' ~ o.id) }}">
+                    <button class="danger">{{ m.icone('corbeille') }} Supprimer cette œuvre</button>
+                  </form>
+                </div>
+              </details>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <div class="vide" data-aucun hidden style="margin-top:1rem"><h2>Aucune œuvre ne correspond</h2><p>Essayez un autre mot ou une autre catégorie.</p></div>
+    </div>
+  {% endif %}
+{% endblock %}

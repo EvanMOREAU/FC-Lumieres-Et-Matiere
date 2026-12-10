@@ -1,0 +1,94 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block titre %}Tableau de bord{% endblock %}
+
+{% block corps %}
+  <section class="bienvenue">
+    <h1>Bonjour {{ app.user.nom }}</h1>
+    <p>Voici votre espace. Tout se fait en quelques clics, pas à pas : rien ne peut casser le site.</p>
+  </section>
+
+  <div class="actions-rapides">
+    <a class="action-rapide vedette" href="{{ path('admin_oeuvre_new') }}">
+      <span class="pastille">{{ m.icone('plus') }}</span>
+      <span><strong>Ajouter une œuvre</strong><span class="d">Une photo, un titre, c'est parti.</span></span>
+    </a>
+    <a class="action-rapide" href="{{ path('admin_editeur') }}">
+      <span class="pastille">{{ m.icone('pinceau') }}</span>
+      <span><strong>Modifier mon site</strong><span class="d">Cliquez sur un texte ou une photo pour la changer.</span></span>
+    </a>
+    <a class="action-rapide" href="{{ path('admin_evenement_new') }}">
+      <span class="pastille">{{ m.icone('calendrier') }}</span>
+      <span><strong>Annoncer un événement</strong><span class="d">Exposition, salon, portes ouvertes…</span></span>
+    </a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>{{ nb_oeuvres }}</b><span>œuvres au total</span></div>
+    <div class="stat"><b>{{ nb_dispo }}</b><span>disponibles à l'acquisition</span></div>
+    <div class="stat"><b>{{ nb_categories }}</b><span>catégories</span></div>
+    <div class="stat"><b>{{ nb_abonnes }}</b><span>abonnés à la lettre</span></div>
+  </div>
+
+  <div class="grille g2">
+    <section class="card">
+      <h2>À compléter</h2>
+      <p class="card-sous">Pour que votre site soit à son meilleur.</p>
+      <ul class="a-faire">
+        {% if sans_photo %}
+          <li>{{ m.icone('camera') }}<span>{{ sans_photo|length }} œuvre{{ sans_photo|length > 1 ? 's' }} sans photo</span><a href="{{ path('admin_oeuvre_edit', { id: sans_photo[0].id }) }}">Ajouter</a></li>
+        {% else %}
+          <li class="ok">{{ m.icone('valider') }}<span>Toutes vos œuvres ont une photo</span></li>
+        {% endif %}
+        {% if sans_histoire %}
+          <li>{{ m.icone('crayon') }}<span>{{ sans_histoire|length }} histoire{{ sans_histoire|length > 1 ? 's' }} à écrire</span><a href="{{ path('admin_oeuvre_edit', { id: sans_histoire[0].id }) }}">Écrire</a></li>
+        {% else %}
+          <li class="ok">{{ m.icone('valider') }}<span>Toutes vos œuvres ont leur histoire</span></li>
+        {% endif %}
+        {% if prochains is empty %}
+          <li>{{ m.icone('calendrier') }}<span>Aucun événement annoncé</span><a href="{{ path('admin_evenement_new') }}">Annoncer</a></li>
+        {% endif %}
+        {% if ebauche %}
+          <li>{{ m.icone('alerte') }}<span>Le bandeau « ébauche » est encore affiché</span><a href="{{ path('admin_reglages') }}">Réglages</a></li>
+        {% endif %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Prochaines dates</h2>
+      <p class="card-sous">Ce que vos visiteurs voient dans l'agenda.</p>
+      {% for e in prochains %}
+        <div class="rangee" style="box-shadow:none;background:var(--bg);border-color:transparent">
+          <div class="date-bloc"><b>{{ e.debut|date('j') }}</b><span>{{ e.debut|mois_annee|split(' ')|first }}</span></div>
+          <div class="info"><strong>{{ e.titre }}</strong><span>{{ e.lieu ?: 'Lieu à préciser' }}</span></div>
+          <a class="btn btn-icone" href="{{ path('admin_evenement_edit', { id: e.id }) }}" aria-label="Modifier {{ e.titre }}">{{ m.icone('crayon') }}</a>
+        </div>
+      {% else %}
+        <p class="card-sous">Aucun événement à venir pour l'instant.</p>
+      {% endfor %}
+      <p style="margin-top:1rem"><a class="btn btn-ghost btn-sm" href="{{ path('admin_evenement_new') }}">{{ m.icone('plus') }} Ajouter une date</a></p>
+    </section>
+  </div>
+
+  {% if recentes %}
+    <h2 class="titre-section">Dernières œuvres ajoutées</h2>
+    <div class="oeuvres">
+      {% for o in recentes %}
+        <a class="oeuvre-carte" href="{{ path('admin_oeuvre_edit', { id: o.id }) }}" style="text-decoration:none">
+          <div class="vignette">{{ include('partials/_art.html.twig', { o: o, libre: true }) }}</div>
+          <div class="corps"><h3>{{ o.titre }}</h3><span class="meta">{{ o.salle.nom }}</span>{{ m.statut(o) }}</div>
+          <div class="pied"></div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <section class="card" style="margin-top:1.8rem">
+    <h2>Comment ça marche ?</h2>
+    <ol class="aide-liste" style="margin-top:1rem">
+      <li><b>Ajouter une œuvre :</b> un assistant vous pose quelques questions, une à la fois. Vous pouvez revenir en arrière à tout moment.</li>
+      <li><b>Modifier un texte ou une photo du site :</b> ouvrez « Modifier mon site », cliquez directement sur ce que vous voulez changer, puis sur « Enregistrer ».</li>
+      <li><b>Rien n'est définitif :</b> vous pouvez toujours retrouver le texte d'origine, et une suppression demande toujours votre confirmation.</li>
+    </ol>
+  </section>
+{% endblock %}

@@ -8,9 +8,16 @@
   <meta name="theme-color" content="#f7efe4">
   <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ asset('styles/site.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/controles.css') }}">
   {% block stylesheets %}{% endblock %}
-  <script>window.FC = { oeuvres: {{ fc_oeuvres_json() }} };</script>
+  <script src="{{ asset('js/art.js') }}" defer></script>
   <script src="{{ asset('js/site.js') }}" defer></script>
+  <script src="{{ asset('js/controles.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+  {% if fc_edition() %}
+    <link rel="stylesheet" href="{{ asset('styles/edition.css') }}">
+    <script src="{{ asset('js/edition.js') }}" defer></script>
+  {% endif %}
   {% block javascripts %}
     {% block importmap %}{{ importmap('app') }}{% endblock %}
   {% endblock %}
@@ -26,5 +33,13 @@
 {% block apres_main %}{% endblock %}
 
 {{ include('partials/_footer.html.twig') }}
+{% if fc_edition() %}
+  <script type="application/json" id="fc-edition-config">{{ {
+    csrf: csrf_token('editeur'),
+    sauver: path('admin_editeur_sauver'),
+    image: path('admin_editeur_image'),
+    reinit: path('admin_editeur_reinit'),
+  }|json_encode|raw }}</script>
+{% endif %}
 </body>
 </html>

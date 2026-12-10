@@ -5,20 +5,26 @@ namespace App\DataFixtures;
 use App\Entity\Exposition;
 use App\Entity\Oeuvre;
 use App\Entity\Salle;
+use App\Entity\User;
 use App\Enum\StatutOeuvre;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
- * Contenus de la maquette.
- * ⚠ CONTENUS D'EXEMPLE : tout ce qui est entre [crochets] est à compléter avec les
- * informations réelles de l'artiste ; titres, dimensions, prix et dates sont des propositions.
+ * Contenus de la maquette. ⚠ Ce sont des EXEMPLES : tout ce qui est entre [crochets] est à compléter
+ * avec les informations réelles de l'artiste ; les titres, dimensions, prix et dates sont des propositions.
+ *
+ * ⚠ Charger ces fixtures VIDE toute la base (y compris comptes et textes modifiés) : usage local uniquement.
+ * Le compte administrateur de développement est créé à partir de ADMIN_EMAIL / ADMIN_PASSWORD (.env.local).
+ * En production, créer le compte avec : php bin/console app:admin:creer
  */
 class AppFixtures extends Fixture
 {
     private const PARCOURS_LIEU = '[Ville ou région du collectionneur]';
     private const PARCOURS_MOT = '[Quelques mots du collectionneur — à recueillir]';
 
+    /** slug, nom, accroche, couverture, intro */
     private const SALLES = [
         ['ocean', 'Océan', 'Entre écume et profondeur', 'ecume-blanche',
             "Le rivage, ses marées et ses lumières changeantes. Dans cette salle, la résine devient eau : elle s'étire, se retire, laisse sur le sable une dentelle d'écume."],
@@ -35,11 +41,11 @@ class AppFixtures extends Fixture
     ];
 
     /**
-     * slug, titre, salle, année, statut, prix, [l, h, p], forme, technique, support, histoire, pensée, seed, année du parcours.
+     * slug, titre, salle, année, statut, prix, [l, h, p], forme, technique, support, histoire, pensée, seed, année du parcours
      */
     private const OEUVRES = [
         ['maree-d-or', "Marée d'or", 'ocean', 2025, 'disponible', 1850, [120, 40, 2.5], 'rect',
-            "Résine époxy, pigments nacrés, sable, feuille d'or", 'Panneau de bois parqueté, chant peint à la main',
+            'Résine époxy, pigments nacrés, sable, feuille d\'or', 'Panneau de bois parqueté, chant peint à la main',
             "Un matin de grande marée, la mer s'est retirée plus loin que d'habitude. Sur le sable mouillé, le soleil bas dessinait des filets d'or entre chaque vague. J'ai voulu garder ce moment suspendu, juste avant que l'eau ne revienne.",
             "La mer ne revient jamais au même endroit,\nmais elle laisse toujours un peu de lumière.", 11, null],
         ['ecume-blanche', 'Écume blanche', 'ocean', 2025, 'disponible', 980, [60, 60, 2], 'rect',
@@ -68,7 +74,7 @@ class AppFixtures extends Fixture
             'Chaque aube est une première fois.', 71, null],
         ['derniere-lueur', 'Dernière lueur', 'ciels', 2024, 'vendue', null, [80, 60, 2], 'rect',
             'Acrylique et glacis de résine sur toile', 'Toile sur châssis',
-            "Le soleil vient de disparaître ; il ne reste que sa trace sur les nuages.",
+            'Le soleil vient de disparaître ; il ne reste que sa trace sur les nuages.',
             "Ce qui s'en va éclaire encore.", 83, 2025],
         ['horizon-perle', 'Horizon perle', 'ciels', 2026, 'disponible', 890, [50, 50, 2], 'rect',
             'Acrylique, pigments nacrés, vernis résine', 'Toile sur châssis',
@@ -84,7 +90,7 @@ class AppFixtures extends Fixture
             'Tout ce qui passe laisse un sillage.', 139, 2025],
         ['entrelacs', 'Entrelacs', 'celtes', 2026, 'disponible', 1300, [70, 70, 3], 'rond',
             "Résine époxy, pigments verts et pierre, motif à la feuille d'or", 'Disque de bois',
-            "Un motif sans début ni fin, comme ceux gravés sur les pierres anciennes. Les fils d'or se croisent sans jamais se rompre.",
+            'Un motif sans début ni fin, comme ceux gravés sur les pierres anciennes. Les fils d\'or se croisent sans jamais se rompre.',
             "Ce qui est lié\nne se perd pas.", 149, null],
         ['pierre-levee', 'Pierre levée', 'celtes', 2025, 'vendue', null, [60, 90, 2.5], 'rect',
             "Résine époxy, pâtes minérales, feuille d'or", 'Panneau de bois',
@@ -97,38 +103,46 @@ class AppFixtures extends Fixture
         ['vent-d-ouest', "Vent d'ouest", 'huile', 2024, 'vendue', null, [70, 50, 2], 'rect',
             'Huile au couteau', 'Toile de lin',
             "Peint d'un seul geste, en une après-midi de tempête.",
-            "Il y a des jours où il faut peindre vite.", 113, 2024],
+            'Il y a des jours où il faut peindre vite.', 113, 2024],
         ['rivage-d-albatre', 'Rivage', 'ocean', 2026, 'commande', null, [160, 50, 2.5], 'rect',
             "Résine époxy, sable, galets, feuille d'or", 'Panneau de bois',
             'Une pièce panoramique conçue pour un salon face à la mer, avec les galets ramassés par les propriétaires.',
             "Un fragment de plage,\nramené à la maison.", 127, 2026],
     ];
 
-    private const PHARE = 'maree-d-or';
-    private const CHOISIES = ['geode-nocturne', 'aube-sur-la-baie', 'chant-des-profondeurs', 'entrelacs'];
-
+    /** début, fin, titre, lieu, note */
     private const EXPOSITIONS = [
         ['2027-01-23', '2027-02-08', 'Exposition personnelle', '[Nom de la galerie] — [Ville]', '[Horaires et date du vernissage]'],
-        ['2027-03-12', '2027-03-14', "Salon d'art contemporain", '[Nom du salon] — [Ville]', '[Numéro de stand, démonstrations éventuelles]'],
-        ['2027-05-29', '2027-05-30', "Portes ouvertes de l'atelier", 'Atelier FC — [Lieu de l\'atelier]', 'Sur inscription, en petits groupes.'],
+        ['2027-03-12', '2027-03-14', "Salon d'art contemporain", '[Nom du salon] — [Ville]', "[Numéro de stand, démonstrations éventuelles]"],
+        ['2027-05-29', '2027-05-30', "Portes ouvertes de l'atelier", "Atelier FC — [Lieu de l'atelier]", 'Sur inscription, en petits groupes.'],
     ];
+
+    public function __construct(private readonly UserPasswordHasherInterface $hasher)
+    {
+    }
 
     public function load(ObjectManager $manager): void
     {
+        $email = $_ENV['ADMIN_EMAIL'] ?? '';
+        $mdp = $_ENV['ADMIN_PASSWORD'] ?? '';
+        if ('' !== $email && '' !== $mdp) {
+            $admin = (new User())->setEmail($email)->setNom('Administratrice')->setRoles(['ROLE_ADMIN']);
+            $manager->persist($admin->setPassword($this->hasher->hashPassword($admin, $mdp)));
+        }
+
         $salles = [];
-        foreach (self::SALLES as $i => [$slug, $nom, $accroche, , $intro]) {
-            $salles[$slug] = (new Salle($slug, $nom))->setAccroche($accroche)->setIntro($intro)->setPosition($i);
+        foreach (self::SALLES as $i => [$slug, $nom, $accroche, $couverture, $intro]) {
+            $salles[$slug] = (new Salle($slug, $nom))->setAccroche($accroche)->setCouverture($couverture)->setIntro($intro)->setPosition($i);
             $manager->persist($salles[$slug]);
         }
 
-        $oeuvres = [];
-        foreach (self::OEUVRES as $i => [$slug, $titre, $salle, $annee, $statut, $prix, $dims, $forme, $technique, $support, $histoire, $pensee, $seed, $parcours]) {
+        foreach (self::OEUVRES as $i => [$slug, $titre, $salle, $annee, $statut, $prix, [$l, $h, $p], $forme, $technique, $support, $histoire, $pensee, $seed, $parcours]) {
             $o = (new Oeuvre($slug, $titre))
                 ->setSalle($salles[$salle])
                 ->setAnnee($annee)
                 ->setStatut(StatutOeuvre::from($statut))
                 ->setPrix($prix)
-                ->setDimensions(...$dims)
+                ->setDimensions($l, $h, $p)
                 ->setForme($forme)
                 ->setTechnique($technique)
                 ->setSupport($support)
@@ -136,17 +150,13 @@ class AppFixtures extends Fixture
                 ->setPensee($pensee)
                 ->setSeed($seed)
                 ->setPosition($i)
-                ->setPhare(self::PHARE === $slug)
-                ->setChoisie(\in_array($slug, self::CHOISIES, true));
+                ->setPhare('maree-d-or' === $slug)
+                ->setAccueil(\in_array($slug, ['geode-nocturne', 'aube-sur-la-baie', 'chant-des-profondeurs', 'entrelacs'], true));
             if (null !== $parcours) {
                 $o->setParcoursAnnee($parcours)->setParcoursLieu(self::PARCOURS_LIEU)->setParcoursMot(self::PARCOURS_MOT);
             }
             $salles[$salle]->getOeuvres()->add($o);
-            $manager->persist($oeuvres[$slug] = $o);
-        }
-
-        foreach (self::SALLES as [$slug, , , $couverture]) {
-            $salles[$slug]->setCouverture($oeuvres[$couverture]);
+            $manager->persist($o);
         }
 
         foreach (self::EXPOSITIONS as [$debut, $fin, $titre, $lieu, $note]) {

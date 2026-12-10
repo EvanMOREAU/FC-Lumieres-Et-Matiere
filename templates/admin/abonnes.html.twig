@@ -1,0 +1,23 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block titre %}Lettre de l'atelier{% endblock %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div><h1>Lettre de l'atelier</h1><p>Les personnes qui se sont inscrites pour recevoir vos nouvelles. {{ abonnes|length }} inscrit{{ abonnes|length > 1 ? 's' }}.</p></div>
+    {% if abonnes %}<div class="actions"><a class="btn btn-ghost" href="{{ path('admin_abonnes_csv') }}">{{ m.icone('telecharger') }} Télécharger la liste (Excel)</a></div>{% endif %}
+  </div>
+  {% if abonnes is empty %}
+    <div class="vide">{{ m.icone('courrier') }}<h2>Pas encore d'inscrit</h2><p>Les adresses saisies dans le formulaire en bas de votre site apparaîtront ici.</p></div>
+  {% else %}
+    {% for a in abonnes %}
+      <div class="rangee">
+        <div class="info"><strong style="font:500 1.1rem var(--sans)">{{ a.email }}</strong><span>Inscrit le {{ a.inscritLe|date('d/m/Y') }}</span></div>
+        <form method="post" action="{{ path('admin_abonne_delete', { id: a.id }) }}" data-confirmer="{{ a.email }} ne recevra plus vos nouvelles." data-titre="Retirer cette adresse ?" data-bouton="Oui, retirer">
+          <input type="hidden" name="_token" value="{{ csrf_token('abonne' ~ a.id) }}">
+          <button class="btn btn-icone" aria-label="Retirer {{ a.email }}" title="Retirer">{{ m.icone('corbeille') }}</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

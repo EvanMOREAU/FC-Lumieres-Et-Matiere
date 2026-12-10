@@ -1,71 +1,75 @@
 {% extends 'base.html.twig' %}
-{% block page %}galeries{% endblock %}
-{% block body_attr %} class="fiche-page"{% endblock %}
-{% block title %}{{ o.titre }} — {{ o.salle.nom }} — {{ marque.nom }}{% endblock %}
-{% block description %}{{ o.titre }} ({{ o.annee }}), {{ o.technique|lower }}, {{ o|dims(false) }}. {{ o.histoire|u.truncate(140, '…', false) }}{% endblock %}
-
+{% set st = o.statut %}
 {% set actions = {
-  disponible: { btn: 'Acquérir cette œuvre', court: 'Acquérir', href: path('contact', { objet: 'acquisition', oeuvre: o.slug }),
+  disponible: { btn: 'Acquérir cette œuvre', href: path('contact', { objet: 'acquisition', oeuvre: o.slug }),
     note: "Certificat d'authenticité signé · Livraison soignée ou remise en main propre en Normandie" },
-  vendue: { btn: 'Imaginer une œuvre proche', court: 'Imaginer une œuvre proche', href: path('commandes', { inspiration: o.slug }),
-    note: 'Cette œuvre a rejoint une collection privée. Une création dans le même esprit peut être imaginée sur commande.' },
-  commande: { btn: 'Créer la vôtre', court: 'Créer la vôtre', href: path('commandes', { inspiration: o.slug }),
-    note: 'Créée pour une commande privée : elle ne sera pas reproduite, mais la vôtre peut naître.' },
+  vendue: { btn: 'Imaginer une œuvre proche', href: path('commandes', { inspiration: o.slug }),
+    note: "Cette œuvre a rejoint une collection privée. Une création dans le même esprit peut être imaginée sur commande." },
+  commande: { btn: 'Créer la vôtre', href: path('commandes', { inspiration: o.slug }),
+    note: "Créée pour une commande privée : elle ne sera pas reproduite, mais la vôtre peut naître." },
 } %}
-{% set a = actions[o.statut.value] %}
+{% set a = actions[st.value] %}
+{% block page %}galeries{% endblock %}
+{% block title %}{{ o.titre }} — {{ o.salle.nom }} — {{ marque.nom }}{% endblock %}
+{% block description %}{{ o.titre }}, {{ o.salle.nom }} · {{ o.technique }}. {{ o.histoire|slice(0, 140) }}…{% endblock %}
+{% block body_attr %} class="fiche-page"{% endblock %}
+{% block scripts %}<script src="{{ asset('js/oeuvre.js') }}" defer></script>{% endblock %}
 
 {% block body %}
   <div class="wrap">
     <nav class="fil-ariane" aria-label="Fil d'Ariane">
       <a href="{{ path('galeries') }}">Galeries</a><span aria-hidden="true">◆</span>
+      {% if o.salle.parent %}<a href="{{ path('galerie', { salle: o.salle.parent.slug }) }}">{{ o.salle.parent.nom }}</a><span aria-hidden="true">◆</span>{% endif %}
       <a href="{{ path('galerie', { salle: o.salle.slug }) }}">{{ o.salle.nom }}</a><span aria-hidden="true">◆</span>
       <span aria-current="page">{{ o.titre }}</span>
     </nav>
 
     <article class="fiche">
-      {# La scène : l'œuvre, ses vues, sa lumière (pilotée par oeuvre.js) #}
-      <div class="scene" id="scene" data-heure="midi" data-oeuvre="{{ o.slug }}">
+      {# La scène : l'œuvre, ses vues, sa lumière (assets/js/oeuvre.js) #}
+      <div class="scene" id="scene" data-heure="midi">
         <div class="scene-cadre" id="scene-cadre" role="button" tabindex="0" aria-label="Agrandir en plein écran">
-          <div class="vue"><div class="cadre{% if o.estRonde %} is-rond{% endif %}"{% if not o.estRonde %} style="max-width:calc(min(70vh,640px) * {{ o.ratio }})"{% endif %}>{{ include('partials/_art.html.twig', { o: o }) }}</div></div>
+          <div class="vue"><div class="cadre{% if o.estRonde %} is-rond{% endif %}">{{ include('partials/_art.html.twig', { o: o }) }}</div></div>
         </div>
         <p class="legende-vue" id="legende"></p>
         <div class="scene-outils">
-          <div class="vignettes" role="group" aria-label="Vues de l'œuvre" id="vignettes"></div>
+          <div class="vignettes" role="group" aria-label="Vues de l'œuvre" id="vignettes">
+            <button type="button" class="vignette" data-vue="ensemble" aria-label="Vue d'ensemble" aria-pressed="true">{{ include('partials/_art.html.twig', { o: o, libre: true, ratio: '1' }) }}</button>
+            <button type="button" class="vignette" data-vue="detail" aria-label="Détail de matière" aria-pressed="false">{{ include('partials/_art.html.twig', { o: o, vue: 'detail', libre: true }) }}</button>
+            <button type="button" class="vignette" data-vue="echelle" aria-label="À l'échelle" aria-pressed="false"><span class="piece"><span></span></span></button>
+          </div>
           <div class="heures">
             <span id="heures-label">La lumière</span>
             <div class="regard" role="group" aria-labelledby="heures-label" id="heures">
-              <button type="button" data-heure="aube">Aube</button>
+              <button type="button" data-heure="aube" aria-pressed="false">Aube</button>
               <button type="button" data-heure="midi" aria-pressed="true">Midi</button>
-              <button type="button" data-heure="crepuscule">Crépuscule</button>
+              <button type="button" data-heure="crepuscule" aria-pressed="false">Crépuscule</button>
             </div>
           </div>
         </div>
       </div>
 
       {# Le cartel : l'émotion d'abord, puis les informations, puis l'acquisition #}
-      <div class="cartel">
+      <div class="cartel" id="cartel">
         <p class="cartel-salle">Salle · {{ o.salle.nom }}</p>
-        <h1>{{ o.titre }}</h1>
+        <h1>{{ fc_champ(o, 'titre') }}</h1>
         <p class="annee">{{ o.annee }}</p>
 
         <div class="recit">
-          <p class="eyebrow">L'histoire de l'œuvre</p>
-          <p>{{ o.histoire }}</p>
+          <p class="eyebrow">{{ fc('oeuvre.histoire-de-uvre', 'L\'histoire de l\'œuvre') }}</p>
+          <p>{{ fc_champ(o, 'histoire') }}</p>
         </div>
 
-        {% if o.pensee %}
         <div class="pensee">
           <div class="fil fil--perle"></div>
-          <p class="poeme">{{ o.pensee }}</p>
+          <p class="poeme">{{ fc_champ(o, 'pensee') }}</p>
           <div class="fil fil--perle"></div>
         </div>
-        {% endif %}
 
         <dl>
-          <div><dt>Technique</dt><dd>{{ o.technique }}</dd></div>
-          <div><dt>Support</dt><dd>{{ o.support }}</dd></div>
+          <div><dt>Technique</dt><dd>{{ fc_champ(o, 'technique') }}</dd></div>
+          <div><dt>Support</dt><dd>{{ fc_champ(o, 'support') }}</dd></div>
           <div><dt>Dimensions</dt><dd>{{ o|dims }}{% if o.estRonde %} (diamètre){% endif %}</dd></div>
-          <div><dt>Statut</dt><dd><span class="statut statut--{{ o.statut.value }}">{{ o.statut.label }}</span></dd></div>
+          <div><dt>Statut</dt><dd><span class="statut statut--{{ st.value }}">{{ st.label }}</span></dd></div>
         </dl>
 
         <div class="acquisition" id="acquisition">
@@ -76,25 +80,29 @@
         </div>
 
         <details class="repli" style="margin-top:2rem">
-          <summary>Livraison &amp; certificat</summary>
-          <p>Chaque œuvre est signée au dos, accompagnée d'un certificat d'authenticité et d'une fiche d'entretien. Emballage sur mesure, livraison en France et en Europe ; remise en main propre possible à l'atelier.</p>
+          <summary>{{ fc('oeuvre.livraison-amp-certificat', 'Livraison &amp; certificat') }}</summary>
+          <p>{{ fc('oeuvre.chaque-uvre-est-signee', 'Chaque œuvre est signée au dos, accompagnée d\'un certificat d\'authenticité et d\'une fiche d\'entretien. Emballage sur mesure, livraison en France et en Europe ; remise en main propre possible à l\'atelier.') }}</p>
         </details>
         <details class="repli">
-          <summary>Entretien de la résine</summary>
-          <p>Un chiffon microfibre légèrement humide suffit. Éviter l'exposition prolongée au soleil direct et les produits ménagers.</p>
+          <summary>{{ fc('oeuvre.entretien-de-la-resine', 'Entretien de la résine') }}</summary>
+          <p>{{ fc('oeuvre.un-chiffon-microfibre-legerement', 'Un chiffon microfibre légèrement humide suffit. Éviter l\'exposition prolongée au soleil direct et les produits ménagers.') }}</p>
         </details>
         <details class="repli">
-          <summary>Accrochage</summary>
-          <p>L'œuvre est livrée prête à accrocher. Une lumière latérale (fenêtre ou spot orientable) fait vivre les reliefs et la feuille d'or.</p>
+          <summary>{{ fc('oeuvre.accrochage', 'Accrochage') }}</summary>
+          <p>{{ fc('oeuvre.uvre-est-livree-prete', 'L\'œuvre est livrée prête à accrocher. Une lumière latérale (fenêtre ou spot orientable) fait vivre les reliefs et la feuille d\'or.') }}</p>
         </details>
       </div>
     </article>
   </div>
 
+  {% if fc_edition() %}
+    <a class="fc-lien-admin" href="{{ path('admin_oeuvre_edit', { id: o.id }) }}" target="_top">✎ Modifier les photos, le prix et les informations de cette œuvre</a>
+  {% endif %}
+
   <section class="section section--nacre-clair" aria-labelledby="titre-meme-salle">
     <div class="wrap">
       <div class="section-tete">
-        <p class="eyebrow">Dans la même salle</p>
+        <p class="eyebrow">{{ fc('oeuvre.dans-la-meme-salle', 'Dans la même salle') }}</p>
         <h2 id="titre-meme-salle">Poursuivre la visite</h2>
       </div>
       <div class="mur-galerie" style="padding-bottom:0">
@@ -109,19 +117,20 @@
 {% endblock %}
 
 {% block apres_main %}
-<div class="barre-acquerir" id="barre">
-  <div><div class="prix">{{ o.estDisponible and o.prix ? o.prix|prix : o.titre }}</div>
-  <span class="statut statut--{{ o.statut.value }}">{{ o.statut.court }}</span></div>
-  <a class="btn" href="{{ a.href }}">{{ a.court }}</a>
-</div>
+  <div class="barre-acquerir" id="barre">
+    <div><div class="prix">{{ o.estDisponible and o.prix ? o.prix|prix : o.titre }}</div>
+      <span class="statut statut--{{ st.value }}">{{ st.court }}</span></div>
+    <a class="btn" href="{{ a.href }}">{{ o.estDisponible ? 'Acquérir' : a.btn }}</a>
+  </div>
 
-<dialog class="visionneuse" id="visionneuse" aria-label="Œuvre en plein écran">
-  <button class="visionneuse-fermer" type="button" id="fermer">Fermer ✕</button>
-  <div class="visionneuse-inner" id="visionneuse-inner"></div>
-</dialog>
-{% endblock %}
+  <dialog class="visionneuse" id="visionneuse" aria-label="Œuvre en plein écran">
+    <button class="visionneuse-fermer" type="button" id="fermer">Fermer ✕</button>
+    <div class="visionneuse-inner" id="visionneuse-inner"></div>
+  </dialog>
 
-{% block javascripts %}
-  {{ parent() }}
-  <script src="{{ asset('js/oeuvre.js') }}" defer></script>
+  <script type="application/json" id="oeuvre-data">{{ {
+    slug: o.slug, titre: o.titre, collection: o.salle.palette, seed: o.seed,
+    l: o.largeur, h: o.hauteur, rond: o.estRonde, dims: o|dims(false),
+    photos: o.photos,
+  }|json_encode|raw }}</script>
 {% endblock %}

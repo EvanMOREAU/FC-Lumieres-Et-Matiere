@@ -1,0 +1,44 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block titre %}Événements et rendez-vous{% endblock %}
+
+{% macro ligne(e, passe) %}
+  {% import 'admin/_macros.html.twig' as m %}
+  <div class="rangee">
+    <div class="date-bloc{% if passe %} passe{% endif %}"><b>{{ e.debut|date('j') }}</b><span>{{ e.debut|mois_annee|split(' ')|first }}</span></div>
+    <div class="info">
+      <strong>{{ e.titre }}</strong>
+      <span>{{ e|periode }}{% if e.lieu %} · {{ e.lieu }}{% endif %}</span>
+    </div>
+    <span class="badge badge-neutre badge-vendue">{{ constant('App\\Entity\\Exposition::TYPES')[e.type] ?? 'Événement' }}</span>
+    <div class="outils-rangee">
+      <a class="btn btn-ghost btn-sm" href="{{ path('admin_evenement_edit', { id: e.id }) }}">{{ m.icone('crayon') }} Modifier</a>
+      <form method="post" action="{{ path('admin_evenement_delete', { id: e.id }) }}" data-confirmer="« {{ e.titre }} » sera retiré de l'agenda du site." data-titre="Supprimer cet événement ?">
+        <input type="hidden" name="_token" value="{{ csrf_token('evenement' ~ e.id) }}">
+        <button class="btn btn-icone" aria-label="Supprimer {{ e.titre }}" title="Supprimer">{{ m.icone('corbeille') }}</button>
+      </form>
+    </div>
+  </div>
+{% endmacro %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div>
+      <h1>Événements et rendez-vous</h1>
+      <p>Expositions, salons, portes ouvertes… Vos visiteurs les retrouvent dans l'agenda du site et peuvent les ajouter à leur calendrier.</p>
+    </div>
+    <div class="actions"><a class="btn btn-or" href="{{ path('admin_evenement_new') }}">{{ m.icone('plus') }} Ajouter un événement</a></div>
+  </div>
+
+  {% if a_venir is empty and passes is empty %}
+    <div class="vide">{{ m.icone('calendrier') }}<h2>Pas encore d'événement</h2><p>Annoncez votre prochaine exposition ou vos portes ouvertes.</p>
+      <a class="btn btn-or" href="{{ path('admin_evenement_new') }}">{{ m.icone('plus') }} Ajouter un événement</a></div>
+  {% else %}
+    <h2 class="titre-section" style="margin-top:0">À venir</h2>
+    {% for e in a_venir %}{{ _self.ligne(e, false) }}{% else %}<p class="card-sous">Aucun événement à venir.</p>{% endfor %}
+    {% if passes %}
+      <h2 class="titre-section">Déjà passés</h2>
+      {% for e in passes %}{{ _self.ligne(e, true) }}{% endfor %}
+    {% endif %}
+  {% endif %}
+{% endblock %}

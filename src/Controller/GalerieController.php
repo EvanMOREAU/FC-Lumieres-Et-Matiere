@@ -14,22 +14,26 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class GalerieController extends AbstractController
 {
-    /** Page d'entrée : les six salles et deux autres portes (disponibles, collections privées). */
+    /** Les salles, puis deux autres portes : les œuvres disponibles et les collections privées. */
     #[Route('/galeries', name: 'galeries')]
     public function galeries(SalleRepository $salles, OeuvreRepository $oeuvres): Response
     {
-        $prives = $oeuvres->findParStatut(StatutOeuvre::Vendue);
+        $dispo = $oeuvres->findParStatut(StatutOeuvre::Disponible);
+        $prives = $oeuvres->findParStatut(StatutOeuvre::Vendue, StatutOeuvre::Commande);
 
         return $this->render('galerie/galeries.html.twig', [
             'salles' => $salles->findOrdonnees(),
-            'porteDispo' => $oeuvres->findPhare(),
-            'portePrive' => $prives[\count($prives) > 3 ? 3 : 0] ?? null,
-            'nbDispo' => $oeuvres->compterParStatut(StatutOeuvre::Disponible),
-            'nbPrives' => $oeuvres->compterParStatut(StatutOeuvre::Disponible, inverse: true),
+            'dispo' => $dispo,
+            'prives' => $prives,
+            'porteDispo' => $dispo[0] ?? null,
+            'portePrive' => $prives[0] ?? null,
         ]);
     }
 
-    /** Le mur : toutes les œuvres, filtrables par salle et par disponibilité (?salle=ocean&regard=disponible). */
+    /**
+     * Une seule galerie, deux réglages mémorisés dans l'URL :
+     * la salle (?salle=ocean) et le regard (?regard=disponible).
+     */
     #[Route('/galerie', name: 'galerie')]
     public function galerie(
         SalleRepository $salles,
@@ -41,24 +45,20 @@ class GalerieController extends AbstractController
             return $this->redirectToRoute('prive', status: Response::HTTP_MOVED_PERMANENTLY);
         }
 
-        $toutes = $salles->findOrdonnees();
+        $toutes = $salles->findTous();
         $courante = null;
         foreach ($toutes as $s) {
             if ($s->getSlug() === $salle) {
                 $courante = $s;
             }
         }
-        $dispo = 'disponible' === $regard;
-
-        $mur = $oeuvres->findPourGalerie();
-        $visibles = array_filter($mur, static fn (Oeuvre $o) => (null === $courante || $o->getSalle() === $courante) && (!$dispo || $o->estDisponible()));
 
         return $this->render('galerie/galerie.html.twig', [
-            'salles' => $toutes,
+            'salles' => array_values(array_filter($toutes, static fn ($s) => null === $s->getParent())),
+            'toutes' => $toutes,
             'salle' => $courante,
-            'dispo' => $dispo,
-            'oeuvres' => $mur,
-            'visibles' => array_map(static fn (Oeuvre $o) => $o->getSlug(), $visibles),
+            'dispo' => 'disponible' === $regard,
+            'oeuvres' => $oeuvres->findPourGalerie(),
         ]);
     }
 

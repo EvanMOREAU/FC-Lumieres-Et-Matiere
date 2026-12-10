@@ -1,0 +1,84 @@
+{% import 'admin/_macros.html.twig' as m %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block titre %}Administration{% endblock %} — {{ marque.nom }}</title>
+  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/controles.css') }}">
+  <script src="{{ asset('js/art.js') }}" defer></script>
+  <script src="{{ asset('js/admin.js') }}" defer></script>
+  <script src="{{ asset('js/controles.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+{{ include('admin/_icones.html.twig') }}
+{% set route = app.request.attributes.get('_route') %}
+{% set menu = [
+  { r: 'admin', pref: 'admin', ico: 'accueil', t: 'Tableau de bord', exact: true },
+  { groupe: 'Mon contenu' },
+  { r: 'admin_oeuvres', pref: 'admin_oeuvre', ico: 'image', t: 'Mes œuvres' },
+  { r: 'admin_categories', pref: 'admin_categorie', ico: 'dossier', t: 'Catégories' },
+  { r: 'admin_evenements', pref: 'admin_evenement', ico: 'calendrier', t: 'Événements et rendez-vous' },
+  { groupe: 'Mon site' },
+  { r: 'admin_reglages', pref: 'admin_reglages', ico: 'reglages', t: 'Réglages du site' },
+  { r: 'admin_abonnes', pref: 'admin_abonne', ico: 'courrier', t: 'Lettre de l\'atelier' },
+] %}
+<div class="shell">
+  <aside class="side" id="menu-lateral" aria-label="Menu de l'administration">
+    <a class="side-brand" href="{{ path('admin') }}">
+      <span class="mono">FC</span>
+      <span><b>{{ marque.nom }}</b><small>Mon espace</small></span>
+    </a>
+    <nav>
+      <a class="mise-en-avant" href="{{ path('admin_editeur') }}">{{ m.icone('pinceau') }} Modifier mon site</a>
+      {% for e in menu %}
+        {% if e.groupe is defined %}
+          <span class="titre-groupe">{{ e.groupe }}</span>
+        {% else %}
+          <a href="{{ path(e.r) }}"{% if (e.exact is defined and route == e.r) or (e.exact is not defined and route starts with e.pref) %} aria-current="page"{% endif %}>{{ m.icone(e.ico) }} {{ e.t }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    <div class="side-pied">
+      <a class="side-user" href="{{ path('admin_compte') }}" style="text-decoration:none;color:inherit">
+        <span class="avatar">{{ app.user.nom|first|upper }}</span>
+        <span>{{ app.user.nom }}<small>Mon compte et mot de passe</small></span>
+      </a>
+      <div class="side-liens">
+        <a href="{{ path('accueil') }}" target="_blank" rel="noopener">{{ m.icone('oeil') }} Voir le site</a>
+        <a href="{{ path('deconnexion') }}">{{ m.icone('sortie') }} Quitter</a>
+      </div>
+    </div>
+  </aside>
+
+  <div>
+    <div class="topbar">
+      <button type="button" data-menu aria-controls="menu-lateral" aria-expanded="false">{{ m.icone('menu') }} Menu</button>
+      <b>{{ marque.nom }}</b>
+    </div>
+    <main class="main"><div class="contenu">
+      {% block corps %}{% endblock %}
+    </div></main>
+  </div>
+</div>
+
+<div class="toasts" role="status" aria-live="polite">
+  {% for t in ['succes', 'erreur'] %}{% for msg in app.flashes(t) %}
+    <div class="toast {{ t }}">{{ m.icone(t == 'succes' ? 'valider' : 'alerte') }}<span>{{ msg }}</span></div>
+  {% endfor %}{% endfor %}
+</div>
+
+<dialog class="modale" id="confirmation">
+  <h2 data-titre>Êtes-vous sûre ?</h2>
+  <p data-texte></p>
+  <div class="boutons">
+    <button type="button" class="btn btn-ghost" data-annuler>Non, annuler</button>
+    <button type="button" class="btn btn-danger" data-ok>Oui, supprimer</button>
+  </div>
+</dialog>
+</body>
+</html>

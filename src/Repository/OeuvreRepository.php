@@ -24,7 +24,7 @@ class OeuvreRepository extends ServiceEntityRepository
             ->getQuery()->getResult();
     }
 
-    /** @return Oeuvre[] ordre d'accrochage de la galerie : disponibles, puis commandes, puis vendues ; les plus récentes d'abord */
+    /** @return Oeuvre[] ordre d'accrochage : disponibles, puis commandes, puis vendues ; les plus récentes d'abord */
     public function findPourGalerie(): array
     {
         $oeuvres = $this->findOrdonnees();
@@ -43,6 +43,21 @@ class OeuvreRepository extends ServiceEntityRepository
             ->getQuery()->getResult();
     }
 
+    /**
+     * @param string[] $slugs
+     *
+     * @return Oeuvre[] dans l'ordre des slugs demandés (les inconnus sont ignorés)
+     */
+    public function findParSlugs(array $slugs): array
+    {
+        $trouvees = [];
+        foreach ($this->findBy(['slug' => $slugs]) as $o) {
+            $trouvees[$o->getSlug()] = $o;
+        }
+
+        return array_values(array_filter(array_map(static fn (string $s) => $trouvees[$s] ?? null, $slugs)));
+    }
+
     /** @return Oeuvre[] œuvres en collection privée ou sur commande, par année d'acquisition décroissante */
     public function findParcours(): array
     {
@@ -52,22 +67,11 @@ class OeuvreRepository extends ServiceEntityRepository
         return $oeuvres;
     }
 
-    public function findPhare(): ?Oeuvre
-    {
-        return $this->findOneBy(['phare' => true], ['position' => 'ASC']);
-    }
-
-    /** @return Oeuvre[] */
-    public function findChoisies(int $max = 4): array
-    {
-        return $this->findBy(['choisie' => true], ['position' => 'ASC'], $max);
-    }
-
-    /** @return Oeuvre[] œuvres de la même salle, complétées par des œuvres disponibles d'autres salles */
+    /** @return Oeuvre[] œuvres de la même salle, complétées par des œuvres disponibles des autres salles */
     public function findVoisines(Oeuvre $oeuvre, int $max = 3): array
     {
-        $toutes = $this->findOrdonnees();
-        $memes = array_filter($toutes, static fn (Oeuvre $o) => $o->getSalle() === $oeuvre->getSalle() && $o !== $oeuvre);
+        $toutes = array_values(array_filter($this->findOrdonnees(), static fn (Oeuvre $o) => $o !== $oeuvre));
+        $memes = array_filter($toutes, static fn (Oeuvre $o) => $o->getSalle() === $oeuvre->getSalle());
         $autres = array_filter($toutes, static fn (Oeuvre $o) => $o->getSalle() !== $oeuvre->getSalle() && $o->estDisponible());
 
         return \array_slice([...array_values($memes), ...array_values($autres)], 0, $max);
@@ -90,4 +94,8 @@ class OeuvreRepository extends ServiceEntityRepository
             ->getQuery()->getSingleScalarResult();
     }
 
+    public function prochainePosition(): int
+    {
+        return 1 + (int) ($this->createQueryBuilder('o')->select('MAX(o.position)')->getQuery()->getSingleScalarResult() ?? -1);
+    }
 }

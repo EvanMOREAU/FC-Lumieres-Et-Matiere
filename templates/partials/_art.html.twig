@@ -1,4 +1,10 @@
-{# Emplacement d'un visuel d'œuvre : photo réelle si elle existe, sinon visuel génératif (rempli par site.js).
-   Paramètres : o (Oeuvre), vue ('ensemble'|'detail'), label, libre (bool), style #}
+{# Visuel d'une œuvre : la photographie réelle si elle existe, sinon le visuel génératif de la maquette
+   (hydraté par assets/js/art.js). Paramètres : o (Oeuvre), vue ('ensemble'|'detail'|'situation'), libre (bool), ratio (ex. '1') #}
 {% set vue = vue|default('ensemble') %}
-<div class="art" data-art="{{ o.slug }}"{% if vue != 'ensemble' %} data-vue="{{ vue }}"{% endif %}{% if libre|default(false) %} data-libre{% endif %}{% if style|default(false) %} style="{{ style }}"{% endif %} role="img" aria-label="{{ label|default(o.titre ~ (o.photo(vue) ? '' : ' — visuel d\'exemple')) }}"></div>
+{% set photo = o.photo(vue) ?? (vue != 'detail' ? o.photo('ensemble') : null) %}
+{% set libre = libre|default(false) %}
+{% if photo %}
+  <div class="art{% if o.estRonde and not libre %} is-rond{% endif %}"{% if not libre %} style="aspect-ratio:{{ vue == 'detail' ? '4 / 3' : o.largeur ~ ' / ' ~ o.hauteur }}"{% endif %}><img src="{{ photo }}" alt="{{ o.titre }}" loading="lazy"></div>
+{% else %}
+  <div class="art" data-art="{{ o.slug }}" data-collection="{{ o.salle.palette }}" data-seed="{{ o.seed }}" data-l="{{ o.largeur }}" data-h="{{ o.hauteur }}"{% if o.estRonde %} data-rond{% endif %}{% if libre %} data-libre{% endif %}{% if vue == 'detail' %} data-vue="detail"{% endif %}{% if ratio|default(null) %} style="aspect-ratio:{{ ratio }}"{% endif %} role="img" aria-label="{{ o.titre }} — visuel d'exemple"></div>
+{% endif %}

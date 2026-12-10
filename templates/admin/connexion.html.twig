@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Connexion — {{ marque.nom }}</title>
+  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/controles.css') }}">
+  <script src="{{ asset('js/admin.js') }}" defer></script>
+  <script src="{{ asset('js/controles.js') }}" defer></script>
+</head>
+<body>
+<div class="connexion">
+  <div class="connexion-visuel">
+    <span class="mono">FC</span>
+    <div>
+      <h1>Là où la lumière rencontre la matière, <em>votre atelier en ligne.</em></h1>
+      <p>Ajoutez vos œuvres, annoncez vos expositions et modifiez votre site en quelques clics.</p>
+    </div>
+  </div>
+  <div class="connexion-form">
+    <div class="boite">
+      <h2>Bonjour !</h2>
+      <p class="sous">Connectez-vous pour retrouver votre espace.</p>
+
+      {% if erreur %}
+        <div class="form-erreur-globale" role="alert">
+          {% if erreur.messageKey starts with 'Too many' or 'Too many' in erreur.messageKey %}Trop d'essais. Patientez quelques minutes avant de réessayer.{% else %}Adresse e-mail ou mot de passe incorrect. Vérifiez et réessayez.{% endif %}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{{ path('connexion') }}">
+        <div class="field">
+          <label for="email">Votre adresse e-mail</label>
+          <input id="email" name="email" type="email" value="{{ dernier_email }}" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="motdepasse">Votre mot de passe</label>
+          <div class="mdp-champ">
+            <input id="motdepasse" name="motdepasse" type="password" autocomplete="current-password" required>
+            <button type="button" data-voir-mdp aria-controls="motdepasse">Afficher</button>
+          </div>
+        </div>
+        <div class="field field-check">
+          <label class="check"><input type="checkbox" name="_remember_me" value="on"><span>Rester connectée sur cet ordinateur</span></label>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button class="btn btn-primary" type="submit">Me connecter</button>
+      </form>
+      <a class="retour" href="{{ path('accueil') }}">← Retourner sur le site</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

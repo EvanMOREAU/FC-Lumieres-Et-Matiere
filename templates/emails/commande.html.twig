@@ -2,10 +2,14 @@
 {% block contenu %}
   <p><strong>{{ d.nom }}</strong> &lt;{{ d.email }}&gt;</p>
   <table style="border-collapse:collapse">
-    <tr><td style="padding:2px 12px 2px 0;color:#6b6b6b">Pièce</td><td>{{ d.piece ?: '—' }}</td></tr>
-    <tr><td style="padding:2px 12px 2px 0;color:#6b6b6b">Dimensions</td><td>{{ d.dimensions ?: '—' }}</td></tr>
-    <tr><td style="padding:2px 12px 2px 0;color:#6b6b6b">Univers</td><td>{{ univers ? univers.nom : (d.univers == 'autre' ? 'Autre / ne sait pas' : '—') }}</td></tr>
-    <tr><td style="padding:2px 12px 2px 0;color:#6b6b6b">Budget</td><td>{{ d.budget ?: 'Ne sait pas encore' }}</td></tr>
+    {% for libelle, valeur in {
+      'Pièce': d.piece,
+      'Dimensions': d.dimensions,
+      'Univers': univers ? univers.nom : (d.univers == 'autre' ? 'Ne sait pas encore' : null),
+      'Budget envisagé': d.budget,
+    } %}
+      <tr><td style="padding:2px 12px 2px 0;color:#6b6b6b">{{ libelle }}</td><td>{{ valeur ?: '—' }}</td></tr>
+    {% endfor %}
     {% if inspiration %}<tr><td style="padding:2px 12px 2px 0;color:#6b6b6b">Inspiration</td><td><a href="{{ url('oeuvre', { slug: inspiration.slug }) }}">{{ inspiration.titre }}</a></td></tr>{% endif %}
   </table>
   <p style="white-space:pre-line;border-left:2px solid #A2804C;padding-left:1em">{{ d.message }}</p>

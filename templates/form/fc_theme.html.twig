@@ -6,6 +6,7 @@
   <div{% with { attr: row_attr } %}{{ block('attributes') }}{% endwith %}>
     {{ form_label(form) }}
     {{ form_widget(form, { attr: errors|length ? attr|merge({ 'aria-invalid': 'true' }) : attr }) }}
+    {{ form_help(form) }}
     {{ form_errors(form) }}
   </div>
 {% endblock %}

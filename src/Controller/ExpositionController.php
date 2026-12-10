@@ -15,7 +15,9 @@ class ExpositionController extends AbstractController
     #[Route('/expositions', name: 'expositions')]
     public function index(ExpositionRepository $expositions): Response
     {
-        return $this->render('exposition/index.html.twig', ['expositions' => $expositions->findAVenir()]);
+        return $this->render('exposition/index.html.twig', [
+            'expositions' => $expositions->findAVenir(),
+        ]);
     }
 
     /** Fichier iCalendar, pour « Ajouter à mon agenda ». */
