@@ -1,0 +1,15 @@
+{% extends 'admin/securite/_page.html.twig' %}
+{% block titre %}Vérification{% endblock %}
+{% block corps %}
+  <h2>Votre code</h2>
+  <p class="sous">Ouvrez votre application d'authentification et recopiez les 6 chiffres. Sans téléphone, saisissez un code de secours.</p>
+  {% if erreur %}<div class="form-erreur-globale" role="alert">{{ erreur }}</div>{% endif %}
+  <form method="post">
+    <div class="field">
+      <label for="code">Code à 6 chiffres</label>
+      <input id="code" name="code" type="text" inputmode="text" autocomplete="one-time-code" maxlength="20" required autofocus>
+    </div>
+    <input type="hidden" name="_token" value="{{ csrf_token('verification') }}">
+    <button class="btn btn-primary" type="submit">Valider</button>
+  </form>
+{% endblock %}

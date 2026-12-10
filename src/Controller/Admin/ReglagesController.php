@@ -25,15 +25,16 @@ class ReglagesController extends AbstractController
         }
 
         $texte = static fn (string $label, string $aide = '', array $extra = []) => ['label' => $label, 'help' => $aide, 'required' => false] + $extra;
+        $lien = ['constraints' => [new Assert\Regex(pattern: '~^(#|https://[^\s"<>]+)$~', message: 'Le lien doit commencer par https://')]];
         $form = $this->createFormBuilder($donnees)
             ->add('nom', TextType::class, $texte("Nom du site", "Affiché en haut de chaque page et dans l'onglet du navigateur."))
             ->add('accroche', TextType::class, $texte('Sous-titre', 'ex. Art fluide contemporain'))
             ->add('artiste', TextType::class, $texte("Nom de l'artiste"))
             ->add('email', EmailType::class, $texte('Adresse e-mail affichée sur le site', "Pour que vos visiteurs puissent vous écrire.", ['constraints' => [new Assert\Email(message: 'Cette adresse e-mail ne semble pas valide.')]]))
             ->add('atelier', TextType::class, $texte("Lieu de l'atelier", 'ex. Pirou – Normandie, France'))
-            ->add('instagram', TextType::class, $texte('Lien Instagram', 'Collez l\'adresse complète de votre page.'))
-            ->add('facebook', TextType::class, $texte('Lien Facebook'))
-            ->add('pinterest', TextType::class, $texte('Lien Pinterest'))
+            ->add('instagram', TextType::class, $texte('Lien Instagram', 'Collez l\'adresse complète de votre page.', $lien))
+            ->add('facebook', TextType::class, $texte('Lien Facebook', '', $lien))
+            ->add('pinterest', TextType::class, $texte('Lien Pinterest', '', $lien))
             ->getForm();
         $form->handleRequest($request);
 

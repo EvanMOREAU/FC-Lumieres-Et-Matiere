@@ -37,16 +37,19 @@ class CreerAdminCommand extends Command
             return Command::FAILURE;
         }
 
-        $question = (new Question('Mot de passe (12 caractères minimum)'))->setHidden(true);
+        $question = (new Question('Mot de passe (14 caractères minimum)'))->setHidden(true);
         $mdp = (string) $io->askQuestion($question);
-        if (mb_strlen($mdp) < 12) {
-            $io->error('Le mot de passe doit contenir au moins 12 caractères.');
+        if (mb_strlen($mdp) < 14) {
+            $io->error('Le mot de passe doit contenir au moins 14 caractères.');
 
             return Command::FAILURE;
         }
 
         $user = $this->em->getRepository(User::class)->findOneBy(['email' => $email]) ?? new User();
-        $user->setEmail($email)->setNom($input->getArgument('nom'))->setRoles(['ROLE_ADMIN']);
+        $user->setEmail($email)->setNom($input->getArgument('nom'));
+        if (null === $user->getId()) {
+            $user->setRoles(['ROLE_ADMIN']);
+        }
         $user->setPassword($this->hasher->hashPassword($user, $mdp));
         $this->em->persist($user);
         $this->em->flush();

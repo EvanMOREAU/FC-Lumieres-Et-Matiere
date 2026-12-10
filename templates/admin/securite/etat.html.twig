@@ -1,0 +1,20 @@
+{% extends 'admin/base.html.twig' %}
+{% block titre %}Sécurité{% endblock %}
+{% block corps %}
+  <div class="page-tete"><div><h1>Sécurité</h1><p>La protection de votre accès à l'administration.</p></div></div>
+  <section class="card" style="max-width:34rem">
+    <h2>Double authentification</h2>
+    <p class="card-sous">{% if user.totpCle %}Activée. Il vous reste {{ user.nombreCodesSecours }} codes de secours.{% else %}Non activée.{% endif %}</p>
+    {% if erreur %}<div class="form-erreur-globale" role="alert">{{ erreur }}</div>{% endif %}
+    {% if user.totpCle %}
+      <p>Nouveau téléphone, ou codes de secours perdus ? Recommencez la configuration.</p>
+      <form method="post">
+        <div class="field"><label for="motdepasse">Votre mot de passe</label><input id="motdepasse" name="motdepasse" type="password" autocomplete="current-password" required></div>
+        <input type="hidden" name="_token" value="{{ csrf_token('reconfigurer') }}">
+        <button class="btn btn-ghost" type="submit">Reconfigurer</button>
+      </form>
+    {% else %}
+      <a class="btn btn-primary" href="{{ path('admin_securite_activer') }}">Activer</a>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block titre %}Lettre de l'atelier{% endblock %}
+{% block body %}
+<section class="section" style="padding:10rem 1.5rem;text-align:center">
+  <h1>Lettre de l'atelier</h1>
+  {% if fait %}
+    <p>{{ action == 'confirmer' ? 'Merci, votre inscription est confirmée.' : 'Vous êtes désinscrit. Votre adresse a été effacée.' }}</p>
+    <p><a href="{{ path('accueil') }}">Retourner sur le site</a></p>
+  {% else %}
+    <p>{{ action == 'confirmer' ? "Un dernier clic pour recevoir les nouvelles de l'atelier." : "Vous ne souhaitez plus recevoir les nouvelles de l'atelier ?" }}</p>
+    <form method="post"><button class="btn btn--or" type="submit">{{ action == 'confirmer' ? 'Confirmer mon inscription' : 'Me désinscrire' }}</button></form>
+  {% endif %}
+</section>
+{% endblock %}

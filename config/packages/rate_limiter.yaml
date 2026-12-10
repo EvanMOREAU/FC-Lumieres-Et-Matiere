@@ -1,0 +1,17 @@
+framework:
+    rate_limiter:
+        # codes de double authentification : 5 essais par quart d'heure et par compte
+        code_connexion:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'
+        # formulaires publics (contact, commande, lettre), par adresse IP
+        formulaires_publics:
+            policy: sliding_window
+            limit: 8
+            interval: '10 minutes'
+        # e-mails d'alerte : pas plus de 3 par heure pour un même sujet
+        alertes:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'

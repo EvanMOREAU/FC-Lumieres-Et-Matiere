@@ -71,10 +71,17 @@ class ContenuManager
     /** Ne garde que le gras, l'italique et les retours à la ligne. */
     public static function nettoyerHtml(string $html): string
     {
+        $html = preg_replace('#[\x00-\x08\x0B\x0C\x0E-\x1F]#', '', $html) ?? '';
         $html = preg_replace(['#<(/?)b(\s[^>]*)?>#i', '#<(/?)i(\s[^>]*)?>#i'], ['<$1strong>', '<$1em>'], $html) ?? '';
         $html = strip_tags($html, '<strong><em><br>');
-        $html = preg_replace('#<(strong|em)\s[^>]*>#i', '<$1>', $html) ?? '';
-        $html = preg_replace('#<br\s*/?>#i', '<br>', $html) ?? '';
+        // les trois balises permises sont mises de côté sans aucun attribut, puis tout le reste est neutralisé
+        $html = preg_replace_callback(
+            '#<(/?)(strong|em|br)(?![a-z0-9])[^>]*>#i',
+            static fn (array $m) => "\x01".$m[1].strtolower($m[2])."\x02",
+            $html,
+        ) ?? '';
+        $html = str_replace(['<', '>', "\x01", "\x02"], ['&lt;', '&gt;', '<', '>'], $html);
+        $html = str_replace('</br>', '', $html);
         $html = str_replace("\u{00A0}", ' ', $html);
         $html = preg_replace('#(<br>\s*)+$#', '', $html) ?? '';
         $html = preg_replace('#<(strong|em)>\s*</\1>#', '', $html) ?? '';

@@ -1,5 +1,7 @@
 monolog:
-    channels: # To see all channels, run bin/console debug:autowiring logger
+    channels:
+        - securite
+        # To see all channels, run bin/console debug:autowiring logger
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
 
 when@dev:
@@ -32,6 +34,12 @@ when@test:
 when@prod:
     monolog:
         handlers:
+            securite:
+                type: rotating_file
+                path: '%kernel.logs_dir%/securite.log'
+                level: info
+                max_files: 90
+                channels: [securite]
             main:
                 type: fingers_crossed
                 action_level: error

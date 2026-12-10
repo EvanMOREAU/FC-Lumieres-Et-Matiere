@@ -551,3 +551,25 @@ details.lettre[open] .lettre-apercu { display: none; }
 details.lettre[open] .lettre-chevron::before { transform: translateY(2px) rotate(225deg); }
 summary.lettre-tete:hover .lettre-chevron { border-color: var(--gold); }
 @media (max-width: 600px) { summary.lettre-tete { flex-wrap: wrap; } }
+
+/* ---------- Plus d'or : contours des cadres ---------- */
+:root { --line: #dfc999; --line-strong: #c9a86a; }
+.card, .oeuvre-carte, .vide, dialog.modale { border: 1.5px solid #c9a86a; }
+.card.lettre-nouveau { border-left-width: 4px; border-left-color: var(--gold); }
+.lettre-oeuvre, .lettre-vignette { border: 1px solid var(--line); }
+.oeuvre-carte:hover { border-color: var(--gold); }
+.wz-etape > .card { box-shadow: var(--shadow), inset 0 0 0 5px #fff, inset 0 0 0 6px var(--line); }
+
+/* ---------- Double authentification ---------- */
+.etapes-2fa { margin: 0 0 1.4rem 1.1rem; display: grid; gap: .8rem; }
+.cle-2fa { display: block; margin: .5rem 0; padding: .7rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font-size: 1.02rem; letter-spacing: .06em; overflow-wrap: anywhere; user-select: all; }
+.codes-2fa { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0 0 1.4rem; }
+.codes-2fa code { display: block; padding: .5rem; text-align: center; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+
+/* ---------- Déploiement ---------- */
+.journal { max-height: 24rem; overflow: auto; font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: .8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.liste-versions { margin: .4rem 0 0 1.1rem; font-size: .92rem; overflow-wrap: anywhere; }
+.qr-2fa { width: 13rem; max-width: 100%; margin: .7rem 0; padding: .4rem; background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.qr-2fa svg { display: block; width: 100%; height: auto; }
+.etapes-2fa details { margin-top: .5rem; }
+.etapes-2fa summary { cursor: pointer; color: var(--muted); }

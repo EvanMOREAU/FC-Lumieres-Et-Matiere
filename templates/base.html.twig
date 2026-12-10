@@ -21,7 +21,7 @@
     <script src="{{ asset('js/edition.js') }}" defer></script>
   {% endif %}
   {% block javascripts %}
-    {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {# pas d'importmap : aucun script en ligne n'est autorisé par la politique de sécurité (CSP) #}
   {% endblock %}
 </head>
 <body data-page="{% block page %}{% endblock %}"{% block body_attr %}{% endblock %}>

@@ -1,0 +1,9 @@
+<div style="font-family:Georgia,serif;color:#233B44;max-width:600px;margin:0 auto">
+  <p style="color:#A2804C;letter-spacing:.2em;text-transform:uppercase;font-size:12px;text-align:center">FC Lumière &amp; Matière — lettre de l'atelier</p>
+  <h1 style="color:#14405c;font-weight:normal;text-align:center">{{ c.sujet }}</h1>
+  <div style="border-top:1px solid #d8b568;padding-top:1em;line-height:1.7">{{ c.texte|nl2br }}</div>
+  <p style="color:#6b6b6b;font-size:12px;margin-top:2.5em;border-top:1px solid #d8b568;padding-top:1em">
+    Vous recevez ce message car vous vous êtes inscrit sur notre site.
+    {% if desinscription %}<a href="{{ desinscription }}">Me désinscrire</a>{% else %}(Essai : le lien de désinscription apparaîtra ici.){% endif %}
+  </p>
+</div>

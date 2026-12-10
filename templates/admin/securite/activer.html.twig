@@ -1,0 +1,23 @@
+{% extends 'admin/securite/_page.html.twig' %}
+{% block titre %}Protéger mon compte{% endblock %}
+{% block corps %}
+  <h2>Protégez votre compte</h2>
+  <p class="sous">À faire une seule fois, avec votre téléphone.</p>
+  <ol class="etapes-2fa">
+    <li>Installez une application d'authentification (2FAS, Aegis, Google Authenticator…).</li>
+    <li>Dans l'application, ajoutez un compte et scannez ce QR code :
+      <div class="qr-2fa">{{ qr|raw }}</div>
+      <a href="{{ lien }}">Je suis sur mon téléphone : ouvrir l'application</a>
+      <details><summary>Impossible de scanner ? Saisir la clé à la main</summary><code class="cle-2fa">{{ cle }}</code></details></li>
+    <li>Saisissez le code à 6 chiffres qu'elle affiche.</li>
+  </ol>
+  {% if erreur %}<div class="form-erreur-globale" role="alert">{{ erreur }}</div>{% endif %}
+  <form method="post">
+    <div class="field">
+      <label for="code">Code à 6 chiffres</label>
+      <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+    </div>
+    <input type="hidden" name="_token" value="{{ csrf_token('activer') }}">
+    <button class="btn btn-primary" type="submit">Activer la protection</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'admin/base.html.twig' %}
+{% block titre %}Lettres de l'atelier{% endblock %}
+{% block corps %}
+  <div class="page-tete">
+    <div><h1>Lettres de l'atelier</h1><p>Vos nouvelles, envoyées à {{ inscrits }} inscrit{{ inscrits > 1 ? 's' }} confirmé{{ inscrits > 1 ? 's' }}.</p></div>
+    <div class="actions"><a class="btn btn-primary" href="{{ path('admin_campagne_new') }}">Écrire une lettre</a></div>
+  </div>
+  {{ include('admin/messages/_onglets.html.twig', { actif: 'campagnes' }) }}
+  {% for c in campagnes %}
+    <div class="rangee">
+      <div class="info">
+        <strong style="font:500 1.1rem var(--sans)">{{ c.sujet }}</strong>
+        <span>{{ c.creeLe|date('d/m/Y') }} ·
+          {% if c.statut == 'brouillon' %}Brouillon{% else %}{{ c.statut == 'envoi' ? 'Envoi en cours' : 'Envoyée' }} : {{ c.envoyes }} envoyé{{ c.envoyes > 1 ? 's' }}{% if c.echecs %}, {{ c.echecs }} échec{{ c.echecs > 1 ? 's' }}{% endif %}{% endif %}
+        </span>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{{ path('admin_campagne_edit', { id: c.id }) }}">{{ c.statut == 'brouillon' ? 'Reprendre' : 'Voir' }}</a>
+    </div>
+  {% else %}
+    <div class="vide"><h2>Aucune lettre pour le moment</h2><p>Écrivez la première : vous pourrez vous l'envoyer à vous-même avant de la diffuser.</p></div>
+  {% endfor %}
+{% endblock %}

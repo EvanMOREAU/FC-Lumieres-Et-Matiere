@@ -13,7 +13,7 @@
   {% else %}
     {% for a in abonnes %}
       <div class="rangee">
-        <div class="info"><strong style="font:500 1.1rem var(--sans)">{{ a.email }}</strong><span>Inscrit le {{ a.inscritLe|date('d/m/Y') }}</span></div>
+        <div class="info"><strong style="font:500 1.1rem var(--sans)">{{ a.email }}</strong><span>Inscrit le {{ a.inscritLe|date('d/m/Y') }}{% if not a.estConfirme %} · en attente de confirmation{% endif %}</span></div>
         <form method="post" action="{{ path('admin_abonne_delete', { id: a.id }) }}" data-confirmer="{{ a.email }} ne recevra plus vos nouvelles." data-titre="Retirer cette adresse ?" data-bouton="Oui, retirer">
           <input type="hidden" name="_token" value="{{ csrf_token('abonne' ~ a.id) }}">
           <button class="btn btn-icone" aria-label="Retirer {{ a.email }}" title="Retirer">{{ m.icone('corbeille') }}</button>

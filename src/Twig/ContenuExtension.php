@@ -79,7 +79,8 @@ class ContenuExtension extends AbstractExtension implements GlobalsInterface
     public function texte(string $cle, string $defaut): Markup
     {
         $v = $this->contenus->get($cle);
-        $html = null !== $v ? $v : $defaut;
+        // la valeur enregistrée est re-nettoyée à l'affichage : une base altérée n'injecte pas de script
+        $html = null !== $v ? ContenuManager::nettoyerHtml($v) : $defaut;
         if ($this->edition()) {
             $html = \sprintf('<span class="fc-e" data-fc-key="%s" data-fc-mode="html" data-fc-perso="%d">%s</span>', htmlspecialchars($cle), null !== $v ? 1 : 0, $html);
         }

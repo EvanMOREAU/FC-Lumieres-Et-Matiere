@@ -10,6 +10,7 @@ use App\Form\CommandeType;
 use App\Form\ContactType;
 use App\Repository\OeuvreRepository;
 use App\Repository\SalleRepository;
+use App\Service\Lettre;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -18,10 +19,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -32,6 +35,8 @@ class EchangeController extends AbstractController
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
         private readonly EntityManagerInterface $em,
+        private readonly RateLimiterFactoryInterface $formulairesPublicsLimiter,
+        private readonly Lettre $lettres,
         #[Autowire('%app.email_atelier%')] private readonly string $emailAtelier,
         #[Autowire('%app.email_site%')] private readonly string $emailSite,
     ) {
@@ -57,6 +62,7 @@ class EchangeController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$this->estUnRobot($form)) {
+                $this->limiter($request);
                 $d = $form->getData();
                 $this->classer(new Message($d['objet'], $d['nom'], $d['email'], $d['message'], $oeuvre));
                 $this->envoyer(
@@ -92,6 +98,7 @@ class EchangeController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$this->estUnRobot($form)) {
+                $this->limiter($request);
                 $d = $form->getData();
                 $univers = $d['univers'] ? $salles->findOneBy(['slug' => $d['univers']]) : null;
                 $this->classer(new Message('commande', $d['nom'], $d['email'], $d['message'], $inspiration, [
@@ -136,17 +143,38 @@ class EchangeController extends AbstractController
             return $this->redirect($retour);
         }
 
+        $this->limiter($request);
         $abonne = new AbonneLettre($request->request->getString('email'));
         $erreurs = $validator->validate($abonne);
         if (\count($erreurs) > 0) {
             $this->addFlash('lettre_erreur', $erreurs[0]->getMessage());
         } else {
-            $em->persist($abonne);
-            $em->flush();
-            $this->addFlash('lettre_ok', 'Merci, vous recevrez les prochaines nouvelles de l\'atelier.');
+            $existant = $em->getRepository(AbonneLettre::class)->findOneBy(['email' => $abonne->getEmail()]);
+            if (!$existant) {
+                $em->persist($abonne);
+                $em->flush();
+            }
+            $cible = $existant ?? $abonne;
+            if (!$cible->estConfirme()) {
+                try {
+                    $this->lettres->demanderConfirmation($cible);
+                } catch (\Throwable $e) {
+                    $this->logger->error('Confirmation non envoyée : '.$e->getMessage());
+                }
+            }
+            // même réponse que l'adresse soit nouvelle ou non : on ne révèle pas qui est inscrit
+            $this->addFlash('lettre_ok', 'Merci ! Un e-mail vous demande de confirmer votre inscription.');
         }
 
         return $this->redirect($retour);
+    }
+
+    /** Pas plus de quelques envois par adresse IP : protège la base et la boîte mail. */
+    private function limiter(Request $request): void
+    {
+        if (!$this->formulairesPublicsLimiter->create($request->getClientIp())->consume()->isAccepted()) {
+            throw new TooManyRequestsHttpException(600, "Trop d'envois : réessayez dans quelques minutes.");
+        }
     }
 
     /** Garde le message dans les « Lettres de l'atelier », même si l'e-mail ne part pas. */
