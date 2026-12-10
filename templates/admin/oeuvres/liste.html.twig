@@ -52,6 +52,8 @@
               <details class="menu">
                 <summary class="btn btn-icone" aria-label="Plus d'actions pour {{ o.titre }}">{{ m.icone('plus-points') }}</summary>
                 <div class="liste">
+                  <a href="{{ path('admin_oeuvre_certificat', { id: o.id }) }}">{{ m.icone('valider') }} Certificat d'authenticité</a>
+                  <hr>
                   <small>Changer l'état</small>
                   {% for s in enum_cases('App\\Enum\\StatutOeuvre') %}
                     {% if s != o.statut %}

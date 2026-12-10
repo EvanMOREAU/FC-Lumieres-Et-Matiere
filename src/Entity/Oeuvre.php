@@ -110,6 +110,14 @@ class Oeuvre
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $parcoursMot = null;
 
+    /**
+     * Certificat d'authenticité : détails choisis dans la photo et textes du document.
+     *
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $certificat = null;
+
     public function __construct(string $slug = '', string $titre = '')
     {
         $this->slug = $slug;
@@ -200,6 +208,11 @@ class Oeuvre
 
     public function getParcoursMot(): ?string { return $this->parcoursMot; }
     public function setParcoursMot(?string $mot): static { $this->parcoursMot = $mot; return $this; }
+
+    /** @return array<string, mixed>|null */
+    public function getCertificat(): ?array { return $this->certificat; }
+    /** @param array<string, mixed>|null $certificat */
+    public function setCertificat(?array $certificat): static { $this->certificat = $certificat; return $this; }
 
     public function __toString(): string { return $this->titre; }
 }

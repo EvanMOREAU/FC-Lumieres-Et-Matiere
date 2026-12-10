@@ -17,17 +17,19 @@
 
   {% for msg in messages %}
     {% set o = msg.oeuvre %}
-    <article class="card lettre lettre-{{ msg.statut }}">
-      <header class="lettre-tete">
-        <div>
+    <details class="card lettre lettre-{{ msg.statut }}">
+      <summary class="lettre-tete">
+        <div class="lettre-qui">
           <h2>{{ msg.nom }}</h2>
           <p><a href="mailto:{{ msg.email }}">{{ msg.email }}</a> · {{ msg.recuLe|date('d/m/Y à H\\hi', 'Europe/Paris') }}</p>
+          <p class="lettre-apercu">{% if msg.oeuvreTitre %}« {{ msg.oeuvreTitre }} » — {% endif %}{{ msg.texte|u.truncate(110, '…') }}</p>
         </div>
         <div class="lettre-marques">
           <span class="badge badge-{{ msg.statut }}">{{ msg.statutLibelle }}</span>
           <span class="badge">{{ msg.objetLibelle }}</span>
+          <span class="lettre-chevron" aria-hidden="true"></span>
         </div>
-      </header>
+      </summary>
 
       {% if o %}
         <div class="lettre-oeuvre">
@@ -70,7 +72,7 @@
           <button class="btn btn-icone" aria-label="Supprimer la lettre de {{ msg.nom }}" title="Supprimer">{{ m.icone('corbeille') }}</button>
         </form>
       </footer>
-    </article>
+    </details>
   {% else %}
     <div class="vide">{{ m.icone('courrier') }}<h2>Aucune lettre{{ filtre ? ' dans cette catégorie' : ' pour le moment' }}</h2><p>Les messages envoyés depuis votre site apparaîtront ici.</p></div>
   {% endfor %}

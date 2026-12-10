@@ -1,0 +1,68 @@
+/* Certificat d'authenticité : une page A4, aux couleurs du site. */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap");
+
+:root { --ocean: #14405c; --or: #b48a3e; --or-texte: #7d5c24; --nacre: #fbf7f0; --texte: #1f3a4d; --serif: "Cormorant Garamond", Georgia, serif; --sans: "Jost", Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@page { size: A4; margin: 0; }
+body { background: #d9d2c5; color: var(--texte); font: 300 9.5pt/1.45 var(--sans); }
+
+.barre { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem 1rem; padding: 1rem; font-size: 1rem; }
+.barre a { color: var(--ocean); }
+.barre button { border: 0; border-radius: 999px; padding: .8rem 1.6rem; background: var(--ocean); color: #fff; font: 400 1rem var(--sans); cursor: pointer; }
+.barre small { width: 100%; text-align: center; color: #5b5448; }
+
+.feuille { --echelle: 1; position: relative; display: flex; flex-direction: column; gap: 4mm; width: 210mm; height: 297mm; margin: 0 auto 1rem; padding: 9mm 15mm 7mm; overflow: hidden; background: var(--nacre); box-shadow: 0 20px 50px -25px rgba(13,45,68,.5); zoom: var(--echelle); }
+.feuille::after { content: ""; position: absolute; inset: 5mm; border: .3mm solid rgba(180,138,62,.55); pointer-events: none; }
+.coulee { position: absolute; top: -5mm; width: 30mm; height: auto; }
+/* le contenu passe toujours devant les coulées */
+header, h1, .oeuvre { position: relative; z-index: 1; }
+.coulee--g { left: 0; }
+.coulee--d { right: 0; }
+
+header { text-align: center; }
+.mono { display: block; font: 600 20pt/1 var(--serif); color: var(--or); }
+.marque { font: 600 19pt/1.15 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--ocean); }
+.accroche { font-size: 7.5pt; font-weight: 400; letter-spacing: .34em; text-transform: uppercase; color: var(--or-texte); }
+
+h1 { text-align: center; font: italic 500 30pt/1.1 var(--serif); color: var(--ocean); overflow-wrap: anywhere; }
+h1::after { content: ""; display: block; width: 46mm; height: .35mm; margin: 2mm auto 0; background: linear-gradient(90deg, transparent, var(--or), transparent); }
+
+.oeuvre { flex: 1; min-height: 42mm; container-type: size; display: grid; place-items: center; }
+.cadre { width: min(calc(100cqw - 6mm), calc((100cqh - 6mm) * var(--r))); aspect-ratio: var(--r); outline: 1.2mm solid var(--or); outline-offset: 1mm; box-shadow: 0 4mm 9mm -4mm rgba(13,45,68,.55); overflow: hidden; }
+.cadre img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cadre.rond { border-radius: 50%; }
+
+.details { display: flex; justify-content: center; gap: 4mm; }
+.details figure { width: 32mm; text-align: center; }
+.loupe { position: relative; width: 100%; overflow: hidden; border: .5mm solid var(--or); border-radius: 2mm; }
+.loupe img { position: absolute; max-width: none; height: auto; }
+figcaption { margin-top: 1.2mm; font: italic 500 9.5pt/1.15 var(--serif); color: var(--ocean); overflow-wrap: anywhere; }
+
+h2 { font: 600 11pt/1.2 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--or-texte); margin-bottom: 1.5mm; }
+.textes { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8mm; }
+.textes section + section { border-left: .3mm solid rgba(180,138,62,.5); padding-left: 8mm; }
+.textes p { white-space: pre-line; overflow-wrap: anywhere; }
+.textes dl div { display: grid; grid-template-columns: 23mm 1fr; gap: 2mm; }
+.textes dt { color: var(--or-texte); }
+
+blockquote { text-align: center; font: italic 500 12.5pt/1.3 var(--serif); color: var(--ocean); padding: 0 10mm; overflow-wrap: anywhere; }
+
+.authenticite { position: relative; padding: 4mm 6mm; border: .35mm solid var(--or); border-radius: 3mm; background: #fff; }
+.authenticite h2 { font-size: 13pt; color: var(--ocean); }
+.numero { position: absolute; top: 4.5mm; right: 6mm; font-weight: 400; color: var(--or-texte); }
+.attestation { margin-bottom: 2.5mm; }
+.champs { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8mm; }
+.champs dl div { display: grid; grid-template-columns: 20mm 1fr; align-items: end; height: 7mm; }
+.champs dt { font-weight: 400; }
+.champs dd { min-height: 5mm; border-bottom: .3mm dotted #7a8790; font-weight: 400; white-space: nowrap; overflow: hidden; }
+.signature { display: flex; flex-direction: column; justify-content: space-between; height: 21mm; padding: 1.5mm 3mm; border: .3mm dashed rgba(180,138,62,.8); border-radius: 2mm; }
+.signature span { font-size: 7.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--or-texte); }
+.signature b { align-self: flex-end; font: italic 500 11pt var(--serif); color: var(--ocean); }
+
+footer { text-align: center; font: italic 500 9.5pt var(--serif); color: var(--or-texte); }
+
+@media print {
+  body { background: none; }
+  .barre { display: none; }
+  .feuille { margin: 0; box-shadow: none; zoom: 1; }
+}
