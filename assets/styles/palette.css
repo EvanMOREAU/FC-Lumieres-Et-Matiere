@@ -1,0 +1,94 @@
+/* =========================================================================
+   Palette « La coulée »
+   Beige dominant, bleu océan et or vif ; le bleu arrive en formes fluides,
+   sans aplats ni encadrés.
+   ========================================================================= */
+
+:root {
+  --bleu: #14405c;
+  --bleu-nuit: #0d2d44;
+  --texte: #1f3a4d;
+  --texte-doux: #4a5d69;
+  --or: #b48a3e;
+  --or-clair: #d8b568;
+  --or-texte: #7d5c24;
+  --ligne: rgba(20, 64, 92, 0.15);
+}
+
+/* Accueil : une coulée traverse l'écran de part en part, sur un beige qui se fond dans la suite */
+.seuil {
+  --coulee: clamp(160px, 22vw, 330px);
+  padding-bottom: calc(var(--coulee) + 1.5rem);
+  background:
+    url("../images/coulee-accueil.svg") center bottom / max(100%, 820px) var(--coulee) no-repeat,
+    linear-gradient(180deg, transparent 0%, rgba(222, 196, 150, 0.3) 55%, transparent 100%);
+}
+.seuil::before {
+  bottom: 30%;
+}
+
+/* Citations et appels : deux coulées encadrent le texte, à même le beige */
+.section--sable {
+  background: var(--nacre);
+}
+.section--sable.citation {
+  background:
+    url("../images/coulee.svg") left center / auto 100% no-repeat,
+    url("../images/coulee-droite.svg") right center / auto 100% no-repeat,
+    var(--nacre);
+  min-height: 460px;
+  display: grid;
+  align-items: center;
+}
+.citation .wrap {
+  max-width: 860px;
+}
+.section--sable:not(.citation) {
+  position: relative;
+  isolation: isolate;
+}
+.section--sable:not(.citation)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: min(30vw, 240px);
+  height: min(100%, 270px);
+  background: url("../images/coulee-droite.svg") right top / contain no-repeat;
+  opacity: 0.9;
+}
+
+/* Sections claires : un ciel d'eau très pâle, aux bords ondulés par le dégradé */
+.section--nacre-clair {
+  background: linear-gradient(180deg, var(--nacre) 0%, #e8efee 22%, #e8efee 78%, var(--nacre) 100%);
+}
+
+/* Salles : des arches où l'eau se retire sur le sable */
+.niche {
+  background: linear-gradient(180deg, #cfe2e6 0%, #e9ece5 55%, #eadbc1 100%);
+  box-shadow: inset 0 0 0 1px rgba(180, 138, 62, 0.45);
+}
+
+/* Prochaine exposition : carte claire, marquée d'un bord océan et or */
+.expo-bloc {
+  background: var(--nacre-clair);
+  border: 0;
+  border-left: 8px solid var(--bleu);
+  box-shadow: 4px 0 0 -2px var(--or-clair) inset, 0 24px 40px -30px rgba(13, 45, 68, 0.55);
+}
+
+@media (max-width: 859px) {
+  /* Sur petit écran, les coulées passent au-dessus et au-dessous du texte */
+  .section--sable.citation {
+    background:
+      url("../images/coulee.svg") left top / auto 150px no-repeat,
+      url("../images/coulee-droite.svg") right bottom / auto 150px no-repeat,
+      var(--nacre);
+    padding-block: 7rem;
+    min-height: 0;
+  }
+  .section--sable:not(.citation)::before {
+    height: 130px;
+  }
+}
