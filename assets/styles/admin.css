@@ -551,3 +551,11 @@ details.lettre[open] .lettre-apercu { display: none; }
 details.lettre[open] .lettre-chevron::before { transform: translateY(2px) rotate(225deg); }
 summary.lettre-tete:hover .lettre-chevron { border-color: var(--gold); }
 @media (max-width: 600px) { summary.lettre-tete { flex-wrap: wrap; } }
+
+/* ---------- Plus d'or : contours des cadres ---------- */
+:root { --line: #dfc999; --line-strong: #c9a86a; }
+.card, .oeuvre-carte, .vide, dialog.modale { border: 1.5px solid #c9a86a; }
+.card.lettre-nouveau { border-left-width: 4px; border-left-color: var(--gold); }
+.lettre-oeuvre, .lettre-vignette { border: 1px solid var(--line); }
+.oeuvre-carte:hover { border-color: var(--gold); }
+.wz-etape > .card { box-shadow: var(--shadow), inset 0 0 0 5px #fff, inset 0 0 0 6px var(--line); }
