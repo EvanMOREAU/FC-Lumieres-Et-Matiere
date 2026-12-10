@@ -61,7 +61,7 @@ class EditeurController extends AbstractController
         }
 
         $page = $request->query->getString('page', '/');
-        if (!str_starts_with($page, '/') || str_starts_with($page, '//') || str_starts_with($page, '/admin')) {
+        if (!str_starts_with($page, '/') || str_starts_with($page, '//') || str_starts_with($page, '/admin') || str_contains($page, '\\')) {
             $page = '/';
         }
 

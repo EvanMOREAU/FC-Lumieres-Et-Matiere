@@ -26,7 +26,7 @@
   { r: 'admin_evenements', pref: 'admin_evenement', ico: 'calendrier', t: 'Événements et R.D.V' },
   { groupe: 'Mon site' },
   { r: 'admin_reglages', pref: 'admin_reglages', ico: 'reglages', t: 'Réglages du site' },
-  { r: 'admin_messages', pref: 'admin_message', aussi: 'admin_abonne', ico: 'courrier', t: 'Lettres de l\'atelier', nb: fc_nouvelles_lettres() },
+  { r: 'admin_messages', pref: 'admin_message', aussi: 'admin_abonne', aussi2: 'admin_campagne', ico: 'courrier', t: 'Lettres de l\'atelier', nb: fc_nouvelles_lettres() },
 ] %}
 <div class="shell">
   <aside class="side" id="menu-lateral" aria-label="Menu de l'administration">
@@ -40,9 +40,13 @@
         {% if e.groupe is defined %}
           <span class="titre-groupe">{{ e.groupe }}</span>
         {% else %}
-          <a href="{{ path(e.r) }}"{% if (e.exact is defined and route == e.r) or (e.exact is not defined and route starts with e.pref) or (e.aussi is defined and route starts with e.aussi) %} aria-current="page"{% endif %}>{{ m.icone(e.ico) }} {{ e.t }}{% if e.nb|default(0) %} <span class="pastille-nb">{{ e.nb }}</span>{% endif %}</a>
+          <a href="{{ path(e.r) }}"{% if (e.exact is defined and route == e.r) or (e.exact is not defined and route starts with e.pref) or (e.aussi is defined and route starts with e.aussi) or (e.aussi2 is defined and route starts with e.aussi2) %} aria-current="page"{% endif %}>{{ m.icone(e.ico) }} {{ e.t }}{% if e.nb|default(0) %} <span class="pastille-nb">{{ e.nb }}</span>{% endif %}</a>
         {% endif %}
       {% endfor %}
+      {% if is_granted('ROLE_DEVELOPPEUR') %}
+        <span class="titre-groupe">Développeur</span>
+        <a href="{{ path('admin_deploiement') }}"{% if route == 'admin_deploiement' %} aria-current="page"{% endif %}>{{ m.icone('reglages') }} Déploiement</a>
+      {% endif %}
     </nav>
     <div class="side-pied">
       <a class="side-user" href="{{ path('admin_compte') }}" style="text-decoration:none;color:inherit">
@@ -51,7 +55,7 @@
       </a>
       <div class="side-liens">
         <a href="{{ path('accueil') }}" target="_blank" rel="noopener">{{ m.icone('oeil') }} Voir le site</a>
-        <a href="{{ path('deconnexion') }}">{{ m.icone('sortie') }} Quitter</a>
+        <a href="{{ logout_path() }}">{{ m.icone('sortie') }} Quitter</a>
       </div>
     </div>
   </aside>

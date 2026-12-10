@@ -1,0 +1,46 @@
+{% extends 'admin/base.html.twig' %}
+{% block titre %}Déploiement{% endblock %}
+{% block scripts %}
+  {% if d.demandeEnAttente or d.etat == 'en_cours' %}<meta http-equiv="refresh" content="10">{% endif %}
+{% endblock %}
+
+{% block corps %}
+  <div class="page-tete"><div><h1>Déploiement</h1><p>Mettre le site à jour avec la dernière version envoyée sur GitHub.</p></div></div>
+
+  {% if not d.actif %}
+    <div class="form-erreur-globale" role="alert">La tâche planifiée ne répond pas{% if d.vu %} depuis le {{ d.vu|date('d/m/Y à H\\hi', 'Europe/Paris') }}{% endif %} : les demandes ne seront pas traitées. Voir DEPLOIEMENT.md.</div>
+  {% endif %}
+
+  <div class="grille g2">
+    <section class="card">
+      <h2>Versions</h2>
+      <p class="card-sous">En ligne : {{ d.versionEnLigne ?: 'inconnue' }}</p>
+      {% if d.demandeEnAttente %}<p><strong>Mise à jour en attente de démarrage…</strong></p>
+      {% elseif d.etat == 'en_cours' %}<p><strong>Mise à jour en cours…</strong></p>
+      {% elseif d.etat == 'echec' %}<p><strong>La dernière mise à jour a échoué : la version précédente a été remise.</strong> Voir le journal.</p>{% endif %}
+      {% if d.nouveautes %}
+        <p>À installer :</p>
+        <ul class="liste-versions">{% for n in d.nouveautes %}<li>{{ n }}</li>{% endfor %}</ul>
+      {% else %}
+        <p>Le site est à jour.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Actions</h2>
+      <p class="card-sous">Mise à jour automatique : <strong>{{ d.automatique ? 'activée' : 'désactivée' }}</strong></p>
+      <form method="post">
+        <div class="field"><label for="motdepasse">Votre mot de passe</label><input id="motdepasse" name="motdepasse" type="password" autocomplete="current-password" required></div>
+        <input type="hidden" name="_token" value="{{ csrf_token('deploiement') }}">
+        <div class="lettre-actions">
+          <button class="btn btn-primary" name="action" value="maintenant">Mettre à jour maintenant</button>
+          <button class="btn btn-ghost" name="action" value="{{ d.automatique ? 'auto_non' : 'auto_oui' }}">{{ d.automatique ? "Désactiver l'automatique" : "Activer l'automatique" }}</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  {% if d.journal %}
+    <section class="card"><h2>Dernier journal</h2><pre class="journal">{{ d.journal }}</pre></section>
+  {% endif %}
+{% endblock %}

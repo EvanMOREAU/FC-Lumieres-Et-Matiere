@@ -1,0 +1,8 @@
+{% extends 'admin/securite/_page.html.twig' %}
+{% block titre %}Codes de secours{% endblock %}
+{% block corps %}
+  <h2>Vos codes de secours</h2>
+  <p class="sous">Si vous perdez votre téléphone, chacun vous permet d'entrer une fois. Notez-les sur papier maintenant : ils ne seront plus affichés.</p>
+  <ul class="codes-2fa">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+  <a class="btn btn-primary" href="{{ path('admin') }}">Je les ai notés, continuer</a>
+{% endblock %}

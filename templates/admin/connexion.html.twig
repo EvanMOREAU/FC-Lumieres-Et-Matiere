@@ -43,9 +43,6 @@
             <button type="button" data-voir-mdp aria-controls="motdepasse">Afficher</button>
           </div>
         </div>
-        <div class="field field-check">
-          <label class="check"><input type="checkbox" name="_remember_me" value="on"><span>Rester connectée sur cet ordinateur</span></label>
-        </div>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
         <button class="btn btn-primary" type="submit">Me connecter</button>
       </form>

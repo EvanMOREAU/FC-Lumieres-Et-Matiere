@@ -23,7 +23,8 @@ class AbonneAdminController extends AbstractController
     {
         $lignes = ["adresse;inscrit le"];
         foreach ($repo->findBy([], ['inscritLe' => 'DESC']) as $a) {
-            $lignes[] = $a->getEmail().';'.$a->getInscritLe()->format('d/m/Y');
+            // une cellule commençant par = + - @ serait exécutée comme une formule par un tableur
+            $lignes[] = preg_replace('/^(?=[=+\-@\t\r])/', "'", str_replace(';', ',', $a->getEmail())).';'.$a->getInscritLe()->format('d/m/Y');
         }
 
         return new Response("\xEF\xBB\xBF".implode("\r\n", $lignes)."\r\n", 200, [

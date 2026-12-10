@@ -5,7 +5,7 @@
 {% block titre %}Mon compte{% endblock %}
 
 {% block corps %}
-  <div class="page-tete"><div><h1>Mon compte</h1><p>Votre identité et votre mot de passe.</p></div></div>
+  <div class="page-tete"><div><h1>Mon compte</h1><p>Votre identité et votre mot de passe.</p></div><a class="btn btn-ghost" href="{{ path('admin_securite') }}">{{ m.icone('cle') }} Double authentification</a></div>
   <div class="grille g2">
     <section class="card">
       <h2>Mes informations</h2><p class="card-sous">L'adresse e-mail est votre identifiant de connexion.</p>

@@ -3,10 +3,25 @@ framework:
     secret: '%env(APP_SECRET)%'
 
     # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    session:
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: lax
+        gc_maxlifetime: 3600
+
+    # Derrière un proxy (Cloudflare, répartiteur), TRUSTED_PROXIES donne la vraie adresse du visiteur,
+    # sur laquelle reposent les limites d'essais et le journal.
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto']
 
     #esi: true
     #fragments: true
+
+when@prod:
+    framework:
+        session:
+            name: __Host-fc
+            cookie_secure: true
 
 when@test:
     framework:

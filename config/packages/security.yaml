@@ -2,6 +2,9 @@ security:
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
+    role_hierarchy:
+        ROLE_DEVELOPPEUR: [ROLE_ADMIN]
+
     providers:
         utilisateurs:
             entity:
@@ -20,20 +23,22 @@ security:
                 check_path: connexion
                 enable_csrf: true
                 default_target_path: admin
+                always_use_default_target_path: false
                 username_parameter: email
                 password_parameter: motdepasse
             logout:
                 path: deconnexion
                 target: accueil
-            # 5 tentatives par minute et par adresse IP / identifiant, contre les mots de passe devinés
+                enable_csrf: true
+                clear_site_data: [cache, storage]
+            # 5 essais par quart d'heure et par identifiant, contre les mots de passe devinés.
+            # Pas de « rester connecté » : un ordinateur volé ne donne pas accès à l'administration.
             login_throttling:
                 max_attempts: 5
-            remember_me:
-                secret: '%kernel.secret%'
-                lifetime: 2592000
-                always_remember_me: false
+                interval: '15 minutes'
 
     access_control:
+        - { path: ^/admin/deploiement, roles: ROLE_DEVELOPPEUR }
         - { path: ^/admin, roles: ROLE_ADMIN }
 
 when@test:

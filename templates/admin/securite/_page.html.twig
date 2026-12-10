@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block titre %}{% endblock %} — {{ marque.nom }}</title>
+  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+</head>
+<body>
+<div class="connexion">
+  <div class="connexion-visuel">
+    <span class="mono">FC</span>
+    <div><h1>Une seconde clé, <em>pour que vous seule entriez.</em></h1><p>Même si quelqu'un découvrait votre mot de passe, il lui manquerait votre téléphone.</p></div>
+  </div>
+  <div class="connexion-form"><div class="boite">
+    {% block corps %}{% endblock %}
+    <a class="retour" href="{{ logout_path() }}">← Me déconnecter</a>
+  </div></div>
+</div>
+</body>
+</html>
