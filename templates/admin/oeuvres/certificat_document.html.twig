@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  {# ce titre devient le nom proposé pour le fichier PDF #}
+  <title>Certificat {{ c.numero }} - {{ o.titre }}</title>
+  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('styles/certificat-document.css') }}">
+  <script src="{{ asset('js/certificat.js') }}" defer></script>
+</head>
+<body>
+  <nav class="barre">
+    <a href="{{ path('admin_oeuvres') }}">← Mes œuvres</a>
+    <a href="{{ path('admin_oeuvre_certificat', { id: o.id }) }}">Modifier</a>
+    <button type="button" data-imprimer>Télécharger en PDF</button>
+    <small>Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF ».</small>
+  </nav>
+
+  <main class="feuille" data-feuille>
+    <img class="coulee coulee--g" src="{{ asset('images/coulee.svg') }}" alt="">
+    <img class="coulee coulee--d" src="{{ asset('images/coulee-droite.svg') }}" alt="">
+
+    <header>
+      <span class="mono">FC</span>
+      <p class="marque">{{ marque.nom|replace({'FC ': ''}) }}</p>
+      <p class="accroche">{{ marque.accroche }}</p>
+    </header>
+
+    <h1>{{ o.titre }}</h1>
+
+    <div class="oeuvre">
+      <div class="cadre{% if o.estRonde %} rond{% endif %}" style="--r:{{ ratio }}"><img src="{{ o.photo('ensemble') }}" alt="{{ o.titre }}"></div>
+    </div>
+
+    <div class="details">
+      {% for d in c.details %}
+        <figure>
+          <div class="loupe" style="aspect-ratio:{{ d.l * ratio / d.h }}">
+            <img src="{{ o.photo('ensemble') }}" alt="" style="width:{{ 100 / d.l }}%;left:{{ -100 * d.x / d.l }}%;top:{{ -100 * d.y / d.h }}%">
+          </div>
+          <figcaption>{{ d.nom }}</figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+
+    <div class="textes">
+      <section>
+        <h2>L'œuvre</h2>
+        <p>{{ c.description }}</p>
+      </section>
+      <section>
+        <h2>Caractéristiques</h2>
+        <dl>
+          <div><dt>Collection</dt><dd>{{ o.salle.nom }}</dd></div>
+          {% if o.annee %}<div><dt>Année</dt><dd>{{ o.annee }}</dd></div>{% endif %}
+          {% if o.technique %}<div><dt>Technique</dt><dd>{{ o.technique }}</dd></div>{% endif %}
+          {% if o.support %}<div><dt>Support</dt><dd>{{ o.support }}</dd></div>{% endif %}
+          <div><dt>Dimensions</dt><dd>{% if o.estRonde %}Ø {{ o.largeur|nombre }} cm{% else %}{{ o.largeur|nombre }} × {{ o.hauteur|nombre }} cm{% endif %}{% if o.epaisseur %} · ép. {{ o.epaisseur|nombre }} cm{% endif %}</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    {% if c.pensee %}<blockquote>« {{ c.pensee|trim('« »', 'both') }} »</blockquote>{% endif %}
+
+    <section class="authenticite">
+      <h2>Certificat d'authenticité</h2>
+      <p class="numero">N° {{ c.numero }}</p>
+      <p class="attestation">Je certifie que « {{ o.titre }} » est une œuvre originale et unique, entièrement réalisée de ma main.</p>
+      <div class="champs">
+        <dl>
+          <div><dt>Acquéreur</dt><dd>{{ c.acquereur }}</dd></div>
+          <div><dt>Date</dt><dd>{{ c.date ? c.date|date('d/m/Y') }}</dd></div>
+          <div><dt>Lieu</dt><dd>{{ c.lieu }}</dd></div>
+        </dl>
+        <div class="signature">
+          <span>Signature de l'artiste</span>
+          <b>{{ c.artiste }}</b>
+        </div>
+      </div>
+    </section>
+
+    <footer>Chaque œuvre est unique. La lumière en révèle chaque jour une nouvelle facette.</footer>
+  </main>
+</body>
+</html>

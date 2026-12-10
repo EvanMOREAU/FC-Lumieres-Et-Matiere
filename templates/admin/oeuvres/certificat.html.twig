@@ -1,0 +1,81 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block titre %}Certificat — {{ o.titre }}{% endblock %}
+{% block scripts %}
+  <link rel="stylesheet" href="{{ asset('styles/certificat.css') }}">
+  <script src="{{ asset('js/certificat.js') }}" defer></script>
+{% endblock %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div>
+      <h1>Certificat d'authenticité</h1>
+      <p>« {{ o.titre }} » — choisissez les détails à montrer, complétez les textes, puis téléchargez le document à signer.</p>
+    </div>
+    <div class="actions">
+      {% if c and ratio %}<a class="btn btn-ghost" href="{{ path('admin_oeuvre_certificat_document', { id: o.id }) }}">{{ m.icone('oeil') }} Voir le dernier certificat</a>{% endif %}
+      <a class="btn btn-ghost" href="{{ path('admin_oeuvres') }}">{{ m.icone('fleche-g') }} Retour aux œuvres</a>
+    </div>
+  </div>
+
+  {% if not ratio %}
+    <div class="vide">
+      {{ m.icone('image') }}
+      <h2>Il manque la photo de l'œuvre</h2>
+      <p>Le certificat montre l'œuvre et des détails tirés de sa photo. Ajoutez d'abord la photo principale.</p>
+      <a class="btn btn-or" href="{{ path('admin_oeuvre_edit', { id: o.id }) }}">Ajouter la photo</a>
+    </div>
+  {% else %}
+    <form method="post" autocomplete="off">
+      <input type="hidden" name="_token" value="{{ csrf_token('certificat' ~ o.id) }}">
+      <div class="wizard" data-wizard data-libre="{{ c ? 1 : 0 }}">
+        <ol class="wz-progress" aria-label="Étapes"></ol>
+
+        <section class="wz-etape" data-titre="Les détails"><div class="card">
+          <span class="wz-num">Étape 1</span>
+          <h2>Choisissez les détails à montrer</h2>
+          <p class="intro">Déplacez les cadres sur la photo et tirez leur coin pour les agrandir. Donnez un nom à chacun : de 1 à 5 détails.</p>
+          <div class="cert-decoupe" data-decoupe data-ratio="{{ ratio }}">
+            <div class="cert-photo" data-scene><img src="{{ o.photo('ensemble') }}" alt="Photo de {{ o.titre }}" draggable="false"></div>
+            <div class="cert-details">
+              <ol data-liste></ol>
+              <button type="button" class="btn btn-ghost" data-ajouter>{{ m.icone('plus') }} Ajouter un détail</button>
+            </div>
+            <input type="hidden" name="details" data-valeur value="{{ c.details|default([])|json_encode }}">
+          </div>
+        </div></section>
+
+        <section class="wz-etape" data-titre="Les textes"><div class="card">
+          <span class="wz-num">Étape 2</span>
+          <h2>Les mots qui accompagnent l'œuvre</h2>
+          <p class="intro">Repris de la fiche de l'œuvre. Les changements faits ici ne modifient pas le site.</p>
+          <div class="field"><label for="c-description">L'œuvre</label><textarea id="c-description" name="description" maxlength="480">{{ c.description|default(o.histoire|u.truncate(480, '…', false)) }}</textarea></div>
+          <div class="field"><label for="c-pensee">Pensée de l'artiste</label><textarea id="c-pensee" name="pensee" maxlength="180">{{ c.pensee|default(o.pensee) }}</textarea></div>
+          <div class="cols">
+            <div class="field"><label for="c-artiste">Nom de l'artiste</label><input type="text" id="c-artiste" name="artiste" maxlength="80" required value="{{ c.artiste|default(marque.artiste starts with '[' ? '' : marque.artiste) }}"></div>
+            <div class="field"><label for="c-numero">Numéro du certificat</label><input type="text" id="c-numero" name="numero" maxlength="30" required value="{{ c.numero|default(numero) }}"></div>
+          </div>
+        </div></section>
+
+        <section class="wz-etape" data-titre="L'acquéreur"><div class="card">
+          <span class="wz-num">Dernière étape</span>
+          <h2>À qui est-il remis ?</h2>
+          <p class="intro">Facultatif : un champ laissé vide reste en pointillés sur le document, pour être écrit à la main.</p>
+          <div class="field"><label for="c-acquereur">Acquéreur</label><input type="text" id="c-acquereur" name="acquereur" maxlength="80" value="{{ c.acquereur|default('') }}"></div>
+          <div class="cols">
+            <div class="field"><label for="c-date">Date</label><input type="date" id="c-date" name="date" value="{{ c.date|default('') }}"></div>
+            <div class="field"><label for="c-lieu">Lieu</label><input type="text" id="c-lieu" name="lieu" maxlength="80" value="{{ c.lieu|default('') }}"></div>
+          </div>
+        </div></section>
+
+        <div class="wz-nav">
+          <button type="button" class="btn btn-ghost" data-wz-prec hidden>{{ m.icone('fleche-g') }} Retour</button>
+          <div class="droite">
+            <button type="button" class="btn btn-primary" data-wz-suiv>Continuer {{ m.icone('fleche-d') }}</button>
+            <button type="submit" class="btn btn-or" data-wz-fin hidden>{{ m.icone('valider') }} Créer le certificat</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}
