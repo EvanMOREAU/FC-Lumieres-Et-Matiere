@@ -1,0 +1,77 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block titre %}Lettres de l'atelier{% endblock %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div><h1>Lettres de l'atelier</h1><p>Les messages et demandes de commande envoyés depuis votre site.</p></div>
+  </div>
+  {{ include('admin/messages/_onglets.html.twig', { actif: 'messages' }) }}
+
+  <div class="filtres-lettres">
+    <a class="btn btn-sm {{ filtre ? 'btn-ghost' : 'btn-primary' }}" href="{{ path('admin_messages') }}">Toutes</a>
+    {% for cle, libelle in statuts %}
+      <a class="btn btn-sm {{ filtre == cle ? 'btn-primary' : 'btn-ghost' }}" href="{{ path('admin_messages', { statut: cle }) }}">{{ libelle }}</a>
+    {% endfor %}
+  </div>
+
+  {% for msg in messages %}
+    {% set o = msg.oeuvre %}
+    <article class="card lettre lettre-{{ msg.statut }}">
+      <header class="lettre-tete">
+        <div>
+          <h2>{{ msg.nom }}</h2>
+          <p><a href="mailto:{{ msg.email }}">{{ msg.email }}</a> · {{ msg.recuLe|date('d/m/Y à H\\hi', 'Europe/Paris') }}</p>
+        </div>
+        <div class="lettre-marques">
+          <span class="badge badge-{{ msg.statut }}">{{ msg.statutLibelle }}</span>
+          <span class="badge">{{ msg.objetLibelle }}</span>
+        </div>
+      </header>
+
+      {% if o %}
+        <div class="lettre-oeuvre">
+          <div class="lettre-vignette">{{ include('partials/_art.html.twig', { o: o, libre: true, ratio: '1' }) }}</div>
+          <div class="info">
+            <small>Œuvre concernée</small>
+            <strong>{{ o.titre }}</strong>
+            <span>{{ o|dims }} · {{ o.statut.label }}{% if o.estDisponible and o.prix %} · {{ o.prix|prix }}{% endif %}</span>
+          </div>
+          <div class="lettre-liens">
+            <a class="btn btn-ghost btn-sm" href="{{ path('oeuvre', { slug: o.slug }) }}" target="_blank" rel="noopener">{{ m.icone('oeil') }} Voir</a>
+            <a class="btn btn-ghost btn-sm" href="{{ path('admin_oeuvre_edit', { id: o.id }) }}">{{ m.icone('crayon') }} Modifier l'œuvre</a>
+          </div>
+        </div>
+      {% elseif msg.oeuvreTitre %}
+        <p class="card-sous">Œuvre concernée : {{ msg.oeuvreTitre }} (retirée du site depuis)</p>
+      {% endif %}
+
+      {% if msg.details %}
+        <dl class="lettre-details">
+          {% for libelle, valeur in msg.details %}<div><dt>{{ libelle }}</dt><dd>{{ valeur }}</dd></div>{% endfor %}
+        </dl>
+      {% endif %}
+
+      <p class="lettre-texte">{{ msg.texte }}</p>
+
+      <footer class="lettre-actions">
+        <a class="btn btn-primary btn-sm" href="mailto:{{ msg.email }}?subject={{ ('Re : ' ~ (msg.oeuvreTitre ? '« ' ~ msg.oeuvreTitre ~ ' »' : msg.objetLibelle))|url_encode }}">{{ m.icone('courrier') }} Répondre</a>
+        {% for cle, libelle in statuts %}
+          {% if cle != msg.statut %}
+            <form method="post" action="{{ path('admin_message_statut', { id: msg.id }) }}">
+              <input type="hidden" name="_token" value="{{ csrf_token('message' ~ msg.id) }}">
+              <input type="hidden" name="statut" value="{{ cle }}">
+              <button class="btn btn-ghost btn-sm">Marquer « {{ libelle }} »</button>
+            </form>
+          {% endif %}
+        {% endfor %}
+        <form method="post" action="{{ path('admin_message_delete', { id: msg.id }) }}" data-confirmer="La lettre de {{ msg.nom }} sera définitivement supprimée." data-titre="Supprimer cette lettre ?" data-bouton="Oui, supprimer">
+          <input type="hidden" name="_token" value="{{ csrf_token('message' ~ msg.id) }}">
+          <button class="btn btn-icone" aria-label="Supprimer la lettre de {{ msg.nom }}" title="Supprimer">{{ m.icone('corbeille') }}</button>
+        </form>
+      </footer>
+    </article>
+  {% else %}
+    <div class="vide">{{ m.icone('courrier') }}<h2>Aucune lettre{{ filtre ? ' dans cette catégorie' : ' pour le moment' }}</h2><p>Les messages envoyés depuis votre site apparaîtront ici.</p></div>
+  {% endfor %}
+{% endblock %}

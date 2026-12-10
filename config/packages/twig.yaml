@@ -1,7 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
     form_themes: ['form/fc_theme.html.twig']
-    # « marque » et « ebauche » sont fournis par App\Twig\ContenuExtension (réglages modifiables dans l'administration)
+    # « marque » est fourni par App\Twig\ContenuExtension (réglages modifiables dans l'administration)
 
 when@test:
     twig:

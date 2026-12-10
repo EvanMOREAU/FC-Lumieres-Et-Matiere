@@ -54,11 +54,7 @@ class ContenuExtension extends AbstractExtension implements GlobalsInterface
         $m['signature'] = $m['nom'];
         $m['reseaux'] = ['instagram' => $m['instagram'], 'facebook' => $m['facebook'], 'pinterest' => $m['pinterest']];
 
-        return [
-            'marque' => $m,
-            // Bandeau « ébauche » : actif tant que la propriétaire ne l'a pas désactivé dans les réglages
-            'ebauche' => '0' !== ($this->contenus->get('reglage.ebauche') ?? '1'),
-        ];
+        return ['marque' => $m];
     }
 
     public function getFunctions(): array

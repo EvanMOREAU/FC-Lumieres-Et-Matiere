@@ -1,0 +1,4 @@
+<nav class="onglets" aria-label="Lettres de l'atelier">
+  <a href="{{ path('admin_messages') }}"{% if actif == 'messages' %} aria-current="page"{% endif %}>Messages reçus</a>
+  <a href="{{ path('admin_abonnes') }}"{% if actif == 'abonnes' %} aria-current="page"{% endif %}>Inscrits aux nouvelles</a>
+</nav>

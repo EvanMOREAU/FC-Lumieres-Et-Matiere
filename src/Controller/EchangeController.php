@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\AbonneLettre;
+use App\Entity\Message;
 use App\Entity\Oeuvre;
 use App\Enum\StatutOeuvre;
 use App\Form\CommandeType;
@@ -30,6 +31,7 @@ class EchangeController extends AbstractController
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
+        private readonly EntityManagerInterface $em,
         #[Autowire('%app.email_atelier%')] private readonly string $emailAtelier,
         #[Autowire('%app.email_site%')] private readonly string $emailSite,
     ) {
@@ -56,6 +58,7 @@ class EchangeController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$this->estUnRobot($form)) {
                 $d = $form->getData();
+                $this->classer(new Message($d['objet'], $d['nom'], $d['email'], $d['message'], $oeuvre));
                 $this->envoyer(
                     'Contact — '.array_search($d['objet'], ContactType::OBJETS, true),
                     'emails/contact.html.twig',
@@ -90,11 +93,18 @@ class EchangeController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$this->estUnRobot($form)) {
                 $d = $form->getData();
+                $univers = $d['univers'] ? $salles->findOneBy(['slug' => $d['univers']]) : null;
+                $this->classer(new Message('commande', $d['nom'], $d['email'], $d['message'], $inspiration, [
+                    'Pièce' => $d['piece'],
+                    'Dimensions' => $d['dimensions'],
+                    'Univers' => $univers?->getNom() ?? ('autre' === $d['univers'] ? 'Ne sait pas encore' : null),
+                    'Budget envisagé' => $d['budget'],
+                ]));
                 $this->envoyer(
                     'Projet de création sur commande — '.$d['nom'],
                     'emails/commande.html.twig',
                     $d['email'], $d['nom'],
-                    ['d' => $d, 'inspiration' => $inspiration, 'univers' => $d['univers'] ? $salles->findOneBy(['slug' => $d['univers']]) : null],
+                    ['d' => $d, 'inspiration' => $inspiration, 'univers' => $univers],
                 );
             }
             $this->addFlash('confirmation', 'commande');
@@ -137,6 +147,13 @@ class EchangeController extends AbstractController
         }
 
         return $this->redirect($retour);
+    }
+
+    /** Garde le message dans les « Lettres de l'atelier », même si l'e-mail ne part pas. */
+    private function classer(Message $message): void
+    {
+        $this->em->persist($message);
+        $this->em->flush();
     }
 
     private function trouverOeuvre(OeuvreRepository $oeuvres, string $slug): ?Oeuvre

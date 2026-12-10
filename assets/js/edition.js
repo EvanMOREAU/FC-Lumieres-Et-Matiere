@@ -208,7 +208,7 @@
       b.textContent = "Envoi en cours…";
       const fd = new FormData();
       fd.append("cle", courante.dataset.fcImg);
-      fd.append("fichier", entree.files[0]);
+      fd.append("fichier", window.fcPreparerPhoto ? await window.fcPreparerPhoto(entree.files[0]) : entree.files[0]);
       try {
         const d = await appel(cfg.image, { method: "POST", body: fd });
         $$(`[data-fc-img="${CSS.escape(courante.dataset.fcImg)}"]`).forEach((c) => {

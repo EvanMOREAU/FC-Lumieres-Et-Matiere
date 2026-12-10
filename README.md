@@ -17,7 +17,7 @@ Base SQLite : `var/data_dev.db` (voir `DATABASE_URL` dans `.env`).
 
 | Quoi | Où |
 |---|---|
-| Nom, artiste, e-mail, atelier, réseaux sociaux, bandeau « ébauche » | `config/packages/twig.yaml` (`globals`) |
+| Nom, artiste, e-mail, atelier, réseaux sociaux | `config/packages/twig.yaml` (`globals`) |
 | Galeries, œuvres, expositions | `src/DataFixtures/AppFixtures.php` (structure), puis en base |
 | Destinataire des messages du site | `ATELIER_EMAIL` / `SITE_EMAIL` dans `.env.local` |
 | Envoi des e-mails | `MAILER_DSN` dans `.env.local` (par défaut `null://null` : rien n'est envoyé) |
@@ -41,9 +41,9 @@ L'espace d'administration est accessible sur `/connexion` (puis `/admin`). Il pe
 
 - **Modifier mon site** : éditeur visuel. Le site s'ouvre dans un cadre ; un clic sur un texte le rend modifiable, un clic sur une photo permet d'en envoyer une nouvelle. Les textes modifiés sont stockés en base (table `contenu`), le texte d'origine reste la valeur par défaut dans les gabarits.
 - **Œuvres**, **Catégories** (avec sous-catégories) et **Événements** : créés et modifiés via des assistants pas à pas.
-- **Réglages**, **Mon compte**, **Lettre de l'atelier** (inscrits, export CSV).
+- **Réglages**, **Mon compte**, **Lettres de l'atelier** (messages de contact et demandes de commande, avec l'œuvre concernée ; inscrits aux nouvelles, export CSV).
 
-Les photos envoyées sont redimensionnées (2400 px max), nettoyées de leurs métadonnées et rangées dans `public/uploads/` (non versionné : à sauvegarder en production).
+Les photos envoyées sont redimensionnées (2400 px max) et converties en WebP, dans le navigateur avant l'envoi puis sur le serveur, nettoyées de leurs métadonnées et rangées dans `public/uploads/` (non versionné : à sauvegarder en production).
 
 ### Comptes
 

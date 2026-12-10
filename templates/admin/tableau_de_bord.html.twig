@@ -24,6 +24,7 @@
   </div>
 
   <div class="stats">
+    <a class="stat" href="{{ path('admin_messages') }}" style="text-decoration:none;color:inherit"><b>{{ fc_nouvelles_lettres() }}</b><span>nouvelles lettres à lire</span></a>
     <div class="stat"><b>{{ nb_oeuvres }}</b><span>œuvres au total</span></div>
     <div class="stat"><b>{{ nb_dispo }}</b><span>disponibles à l'acquisition</span></div>
     <div class="stat"><b>{{ nb_categories }}</b><span>catégories</span></div>
@@ -47,9 +48,6 @@
         {% endif %}
         {% if prochains is empty %}
           <li>{{ m.icone('calendrier') }}<span>Aucun événement annoncé</span><a href="{{ path('admin_evenement_new') }}">Annoncer</a></li>
-        {% endif %}
-        {% if ebauche %}
-          <li>{{ m.icone('alerte') }}<span>Le bandeau « ébauche » est encore affiché</span><a href="{{ path('admin_reglages') }}">Réglages</a></li>
         {% endif %}
       </ul>
     </section>

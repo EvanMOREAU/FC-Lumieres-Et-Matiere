@@ -5,16 +5,19 @@ namespace App\Service;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-/** Enregistre les photos envoyées depuis l'administration : redimensionnées, sans métadonnées. */
+/** Enregistre les photos envoyées depuis l'administration : redimensionnées, converties en WebP, sans métadonnées. */
 class Televersement
 {
     private const MAX = 2400;
+    private const QUALITE = 82;
+    /** Au-delà, la photo demanderait trop de mémoire pour être traitée. */
+    private const PIXELS_MAX = 50_000_000;
 
     public function __construct(#[Autowire('%kernel.project_dir%')] private readonly string $projet)
     {
     }
 
-    /** @return string chemin public, ex. /uploads/oeuvres/ab12cd34.jpg */
+    /** @return string chemin public, ex. /uploads/oeuvres/ab12cd34.webp */
     public function enregistrer(UploadedFile $fichier, string $dossier = 'divers'): string
     {
         $dossier = preg_replace('/[^a-z0-9-]/', '', $dossier) ?: 'divers';
@@ -23,15 +26,19 @@ class Televersement
             throw new \RuntimeException("Impossible de créer le dossier d'envoi.");
         }
 
+        if (!$fichier->isValid()) {
+            throw new \RuntimeException("La photo n'a pas pu être reçue (elle est peut-être trop lourde).");
+        }
+
         $chemin = $fichier->getPathname();
         $info = @getimagesize($chemin);
         $type = $info[2] ?? null;
-        $ext = match ($type) {
-            \IMAGETYPE_PNG => 'png',
-            \IMAGETYPE_WEBP => 'webp',
-            default => 'jpg',
-        };
-        $nom = bin2hex(random_bytes(8)).'.'.$ext;
+        if (($info[0] ?? 0) * ($info[1] ?? 0) > self::PIXELS_MAX) {
+            throw new \RuntimeException('Cette photo est trop grande (50 millions de pixels maximum).');
+        }
+        // une grande photo décompressée dépasse vite la mémoire accordée par défaut
+        @ini_set('memory_limit', '512M');
+        $nom = bin2hex(random_bytes(8)).'.webp';
         $destination = $cible.'/'.$nom;
 
         $image = match ($type) {
@@ -43,6 +50,9 @@ class Televersement
         if (!$image) {
             throw new \RuntimeException("Ce fichier n'est pas une image valide (JPEG, PNG ou WebP).");
         }
+
+        // WebP n'accepte que les images en couleurs vraies ; on conserve la transparence
+        imagepalettetotruecolor($image);
 
         if (\IMAGETYPE_JPEG === $type && \function_exists('exif_read_data')) {
             $exif = @exif_read_data($chemin);
@@ -61,11 +71,11 @@ class Televersement
             $image = imagescale($image, (int) round($l * $k), (int) round($h * $k)) ?: $image;
         }
 
-        match ($ext) {
-            'png' => imagepng($image, $destination, 6),
-            'webp' => imagewebp($image, $destination, 86),
-            default => imagejpeg($image, $destination, 86),
-        };
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        if (!imagewebp($image, $destination, self::QUALITE)) {
+            throw new \RuntimeException("La photo n'a pas pu être enregistrée.");
+        }
 
         return '/uploads/'.$dossier.'/'.$nom;
     }

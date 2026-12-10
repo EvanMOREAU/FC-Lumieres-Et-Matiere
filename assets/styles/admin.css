@@ -510,3 +510,30 @@ details.menu .liste a, details.menu .liste button { border-radius: 10px; transit
 .stat b, .date-bloc b, .page-tete h1, .card > h2, .oeuvre-carte h3, .rangee .info strong { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
 .stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
 .stat b { font-size: 2.5rem; margin-bottom: .35rem; }
+
+/* ---------- Lettres de l'atelier ---------- */
+.onglets { display: flex; gap: 1.5rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line-strong); }
+.onglets a { padding: .6rem 0; margin-bottom: -1px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
+.onglets a[aria-current="page"] { color: var(--ink); font-weight: 500; border-bottom-color: var(--gold); }
+.filtres-lettres { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; }
+.lettre { margin-bottom: 1rem; }
+.lettre-nouveau { border-left: 4px solid var(--gold); }
+.lettre-tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 1rem; margin-bottom: 1rem; }
+.lettre-tete h2 { font: 600 1.45rem/1.2 var(--serif); }
+.lettre-tete p { color: var(--muted); overflow-wrap: anywhere; }
+.lettre-marques { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .4rem; }
+.badge-nouveau { background: var(--warn-soft); color: var(--warn); }
+.badge-en_cours { background: #e4edf0; color: #31525e; }
+.badge-traite { background: var(--ok-soft); color: var(--ok); }
+.lettre-oeuvre { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .8rem; margin-bottom: 1rem; background: var(--bg); border-radius: var(--radius-sm); }
+.lettre-vignette { width: 84px; height: 84px; overflow: hidden; border-radius: 8px; flex: none; }
+.lettre-vignette > *, .lettre-vignette img, .lettre-vignette canvas { width: 100%; height: 100%; object-fit: cover; }
+.lettre-oeuvre .info { display: grid; flex: 1 1 12rem; }
+.lettre-oeuvre .info small { color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: .7rem; }
+.lettre-oeuvre .info strong { font: 600 1.3rem/1.2 var(--serif); }
+.lettre-oeuvre .info span { color: var(--muted); font-size: .92rem; }
+.lettre-liens, .lettre-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.lettre-details { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin-bottom: 1rem; }
+.lettre-details dt { color: var(--muted); font-size: .85rem; }
+.lettre-texte { white-space: pre-line; overflow-wrap: anywhere; margin-bottom: 1.2rem; }
+.side nav a .pastille-nb { margin-left: auto; min-width: 1.5rem; padding: 0 .4rem; border-radius: 999px; background: #c9a86a; color: #1a2a30; font-size: .8rem; font-weight: 600; text-align: center; }

@@ -8,7 +8,6 @@
 {% macro lien(n, page) %}<a href="{{ path(n.route) }}"{% if n.key == page %} aria-current="page"{% endif %}>{{ n.label }}</a>{% endmacro %}
 
 <a class="skip" href="#contenu">Aller au contenu</a>
-{% if ebauche %}<div class="ruban-exemple">Ébauche — textes entre [crochets], prix et visuels sont des exemples</div>{% endif %}
 <header class="site-header" id="haut">
   {{ include('partials/_marque.html.twig') }}
   <nav class="nav-main" aria-label="Navigation principale">

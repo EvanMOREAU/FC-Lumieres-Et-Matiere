@@ -366,20 +366,6 @@ em.or,
   transform: translateX(5px);
 }
 
-/* ---------- Bandeau « maquette » ---------- */
-
-.ruban-exemple {
-  position: relative;
-  z-index: 60;
-  background: var(--sable);
-  color: var(--bleu);
-  text-align: center;
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 0.45rem 1rem;
-}
-
 .tag-exemple {
   display: inline-block;
   font-family: var(--sans);
