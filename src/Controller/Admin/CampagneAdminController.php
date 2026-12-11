@@ -55,6 +55,20 @@ class CampagneAdminController extends AbstractController
         return $this->render('admin/campagnes/formulaire.html.twig', ['form' => $form, 'c' => $c, 'inscrits' => $this->inscrits()]);
     }
 
+    /** Aperçu en direct : le rendu exact de l'e-mail pour le texte en cours de saisie (rien n'est enregistré ni envoyé). */
+    #[Route('/apercu', name: 'admin_campagne_apercu', methods: ['POST'])]
+    public function apercu(Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('apercu_lettre', $request->request->getString('_token'))) {
+            return new Response('Page expirée : rechargez-la.', 403);
+        }
+        $c = (new Campagne())
+            ->setSujet(mb_substr($request->request->getString('sujet'), 0, 150) ?: 'Objet de votre lettre')
+            ->setTexte(mb_substr($request->request->getString('texte'), 0, 20000) ?: 'Votre texte apparaîtra ici, tel que le recevront les inscrits.');
+
+        return $this->render('emails/lettre.html.twig', ['c' => $c, 'desinscription' => null]);
+    }
+
     #[Route('/{id<\d+>}/{action<essai|envoyer|supprimer>}', name: 'admin_campagne_action', methods: ['POST'])]
     public function action(Request $request, int $id, string $action, Lettre $lettre, LoggerInterface $logger): Response
     {

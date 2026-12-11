@@ -16,10 +16,10 @@
     </section>
   {% endif %}
 
-  <div class="grille g2">
+  <div class="cmp-grille">
     <section class="card">
       <h2>Créer un compte</h2>
-      <p class="card-sous">Compte d'administration (pas développeur).</p>
+      <p class="card-sous">Compte d'administration. Le rôle développeur ne se donne que sur le serveur.</p>
       <form method="post">
         <input type="hidden" name="_token" value="{{ csrf_token('comptes') }}">
         <input type="hidden" name="action" value="creer">
@@ -31,24 +31,31 @@
     </section>
 
     <section class="card">
-      <h2>Comptes existants</h2>
-      {% for c in comptes %}
-        <div class="rangee">
-          <div class="info">
-            <strong style="font:500 1.05rem var(--sans)">{{ c.nom }}{% if 'ROLE_DEVELOPPEUR' in c.roles %} · développeur{% endif %}</strong>
-            <span>{{ c.email }} · double authentification {{ c.totpCle ? 'activée' : 'non configurée' }}{% if passkeys[c.id] is defined %} · {{ passkeys[c.id] }} clé{{ passkeys[c.id] > 1 ? 's' }} d'accès{% endif %}</span>
-          </div>
-          {% if c != app.user and 'ROLE_DEVELOPPEUR' not in c.roles %}
-            <form method="post" class="lettre-actions">
-              <input type="hidden" name="_token" value="{{ csrf_token('comptes') }}">
-              <input type="hidden" name="action" value="retirer">
-              <input type="hidden" name="id" value="{{ c.id }}">
-              <input type="password" name="motdepasse" placeholder="Votre mot de passe" autocomplete="current-password" aria-label="Votre mot de passe pour retirer {{ c.email }}" required style="max-width:11rem">
-              <button class="btn btn-ghost btn-sm" type="submit">Retirer</button>
-            </form>
-          {% endif %}
-        </div>
-      {% endfor %}
+      <h2>Comptes existants <span class="cmp-nombre">{{ comptes|length }}</span></h2>
+      <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('comptes') }}">
+        <input type="hidden" name="action" value="retirer">
+        <ul class="cmp-liste">
+          {% for c in comptes %}
+            <li>
+              <span class="avatar" aria-hidden="true">{{ c.nom|first|upper }}</span>
+              <div class="cmp-infos">
+                <strong>{{ c.nom }}{% if c == app.user %} <small>(vous)</small>{% endif %}</strong>
+                <span class="cmp-mail">{{ c.email }}</span>
+                <span class="cmp-badges">
+                  {% if 'ROLE_DEVELOPPEUR' in c.roles %}<span class="badge badge-vendue">Développeur</span>{% endif %}
+                  <span class="badge {{ c.totpCle ? 'badge-ok' : 'badge-disponible' }}">Double authentification {{ c.totpCle ? 'activée' : 'à configurer' }}</span>
+                  {% if passkeys[c.id] is defined %}<span class="badge badge-ok">{{ passkeys[c.id] }} clé{{ passkeys[c.id] > 1 ? 's' }} d'accès</span>{% endif %}
+                </span>
+              </div>
+              {% if c != app.user and 'ROLE_DEVELOPPEUR' not in c.roles %}
+                <button class="btn btn-ghost btn-sm" name="id" value="{{ c.id }}" type="submit">Retirer</button>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="field cmp-confirmation"><label for="r-mdp">Pour retirer un compte, saisissez votre mot de passe puis cliquez sur « Retirer »</label><input id="r-mdp" name="motdepasse" type="password" autocomplete="current-password"></div>
+      </form>
     </section>
   </div>
 {% endblock %}

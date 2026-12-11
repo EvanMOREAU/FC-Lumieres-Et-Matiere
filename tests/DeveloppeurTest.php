@@ -149,4 +149,25 @@ class DeveloppeurTest extends WebTestCase
         self::assertSame('none', $options['attestation']);
         self::assertSame('localhost', $options['rp']['id']);
     }
+
+    public function testApercuDeLaLettre(): void
+    {
+        $this->entrer('simple@fclumiere.test');
+        $page = $this->client->request('GET', '/admin/nouvelles/nouvelle');
+        self::assertSelectorExists('[data-apercu]');
+        $jeton = $page->filter('[data-apercu]')->attr('data-jeton');
+
+        $this->client->request('POST', '/admin/nouvelles/apercu', ['_token' => 'faux', 'sujet' => 'x', 'texte' => 'y']);
+        self::assertResponseStatusCodeSame(403);
+
+        $this->client->request('POST', '/admin/nouvelles/apercu', ['_token' => $jeton, 'sujet' => 'Du <b>nouveau</b>', 'texte' => "## Titre\n\nBonjour **vous** <script>alert(1)</script>\nvoir https://exemple.fr/a?x=1&y=2."]);
+        self::assertResponseIsSuccessful();
+        $html = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Lettre de l\'atelier', $html);
+        self::assertStringContainsString('<strong>vous</strong>', $html);
+        self::assertStringContainsString('<h2', $html);
+        self::assertStringNotContainsString('<script>alert', $html);
+        self::assertStringNotContainsString('<b>nouveau</b>', $html);
+        self::assertStringContainsString('href="https://exemple.fr/a?x=1&amp;y=2"', $html);
+    }
 }

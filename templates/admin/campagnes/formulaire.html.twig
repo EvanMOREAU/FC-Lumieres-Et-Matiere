@@ -1,13 +1,32 @@
 {% extends 'admin/base.html.twig' %}
 {% form_theme form 'admin/form_theme.html.twig' %}
+{% block scripts %}<script src="{{ asset('js/apercu-lettre.js') }}" defer></script>{% endblock %}
 {% block titre %}{{ c.sujet ?: 'Nouvelle lettre' }}{% endblock %}
 {% block corps %}
   <div class="page-tete"><div><h1>{{ c.id ? c.sujet : 'Nouvelle lettre' }}</h1><p><a href="{{ path('admin_campagnes') }}">← Toutes les lettres</a></p></div></div>
-  {% if c.statut == 'brouillon' %}
-    <section class="card">{{ form_start(form) }}{{ form_rest(form) }}<button class="btn btn-primary" type="submit">Enregistrer le brouillon</button>{{ form_end(form) }}</section>
-  {% else %}
-    <section class="card"><p style="white-space:pre-line">{{ c.texte }}</p></section>
-  {% endif %}
+  <div class="lettre-ecriture">
+    <div class="lettre-saisie">
+      {% if c.statut == 'brouillon' %}
+        <section class="card">
+          {{ form_start(form) }}{{ form_row(form.sujet) }}{{ form_row(form.texte) }}
+          <p class="aide-mise-en-forme">Une ligne vide sépare deux paragraphes. <code>## Titre</code> fait un intertitre, <code>**gras**</code> met en valeur, et les adresses web (https://…) deviennent des liens.</p>
+          {{ form_rest(form) }}<button class="btn btn-primary" type="submit">Enregistrer le brouillon</button>{{ form_end(form) }}
+        </section>
+      {% else %}
+        <section class="card"><p style="white-space:pre-line">{{ c.texte }}</p></section>
+      {% endif %}
+    </div>
+    <aside class="lettre-apercu" aria-label="Aperçu de l'e-mail" data-apercu data-url="{{ path('admin_campagne_apercu') }}" data-jeton="{{ csrf_token('apercu_lettre') }}">
+      <div class="apercu-barre">
+        <strong>Aperçu</strong>
+        <span class="apercu-modes">
+          <button type="button" class="btn btn-ghost btn-sm" data-mode="ordi" aria-pressed="true">Ordinateur</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-mode="mobile" aria-pressed="false">Téléphone</button>
+        </span>
+      </div>
+      <div class="apercu-cadre"><iframe title="Aperçu de la lettre" sandbox="" data-iframe></iframe></div>
+    </aside>
+  </div>
   {% if c.id %}
     <div class="lettre-actions" style="margin-top:1rem">
       <form method="post" action="{{ path('admin_campagne_action', { id: c.id, action: 'essai' }) }}">

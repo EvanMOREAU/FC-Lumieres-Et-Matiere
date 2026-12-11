@@ -1,9 +1,48 @@
-<div style="font-family:Georgia,serif;color:#233B44;max-width:600px;margin:0 auto">
-  <p style="color:#A2804C;letter-spacing:.2em;text-transform:uppercase;font-size:12px;text-align:center">FC Lumière &amp; Matière — lettre de l'atelier</p>
-  <h1 style="color:#14405c;font-weight:normal;text-align:center">{{ c.sujet }}</h1>
-  <div style="border-top:1px solid #d8b568;padding-top:1em;line-height:1.7">{{ c.texte|nl2br }}</div>
-  <p style="color:#6b6b6b;font-size:12px;margin-top:2.5em;border-top:1px solid #d8b568;padding-top:1em">
-    Vous recevez ce message car vous vous êtes inscrit sur notre site.
-    {% if desinscription %}<a href="{{ desinscription }}">Me désinscrire</a>{% else %}(Essai : le lien de désinscription apparaîtra ici.){% endif %}
-  </p>
-</div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{ c.sujet }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f2ede3;">
+  {# chapô caché : l'aperçu que montre la boîte de réception #}
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f2ede3;">{{ c.texte|striptags|slice(0, 110) }}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2ede3;">
+    <tr><td align="center" style="padding:28px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+        {# En-tête : l'eau et le sable #}
+        <tr><td align="center" bgcolor="#14405c" style="background:#14405c;background-image:linear-gradient(160deg,#14405c 0%,#1e6f8a 60%,#4fa3b5 100%);border-radius:18px 18px 0 0;padding:34px 24px 30px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+            <td align="center" width="54" height="54" style="width:54px;height:54px;border:1.5px solid #d8b568;border-radius:50%;font-family:Georgia,'Times New Roman',serif;font-size:21px;letter-spacing:1px;color:#f6ecdd;line-height:54px;">FC</td>
+          </tr></table>
+          <p style="margin:16px 0 4px;font-family:Georgia,'Times New Roman',serif;font-size:21px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;">Lumière &amp; Matière</p>
+          <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#d8b568;">Lettre de l'atelier</p>
+        </td></tr>
+        <tr><td height="4" style="height:4px;line-height:4px;font-size:0;background:#d8b568;">&nbsp;</td></tr>
+
+        {# Le message #}
+        <tr><td style="background:#ffffff;padding:44px 40px 34px;">
+          <h1 style="margin:0 0 20px;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1.25;font-weight:normal;color:#14405c;text-align:center;">{{ c.sujet }}</h1>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 30px;"><tr><td width="64" height="2" style="width:64px;height:2px;line-height:2px;font-size:0;background:#d8b568;">&nbsp;</td></tr></table>
+          {{ c.texte|lettre_html }}
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:34px auto 6px;"><tr>
+            <td align="center" bgcolor="#14405c" style="background:#14405c;border-radius:999px;"><a href="{{ url('accueil') }}" style="display:inline-block;padding:14px 30px;font-family:Georgia,'Times New Roman',serif;font-size:16px;letter-spacing:.04em;color:#ffffff;text-decoration:none;">Visiter la galerie</a></td>
+          </tr></table>
+        </td></tr>
+
+        {# Pied #}
+        <tr><td align="center" bgcolor="#e9e4d6" style="background:#e9e4d6;border-radius:0 0 18px 18px;padding:24px 30px 28px;">
+          <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:15px;color:#14405c;">FC Lumière &amp; Matière</p>
+          <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6b7a7f;">
+            Vous recevez ce message car vous vous êtes inscrit(e) sur notre site.<br>
+            {% if desinscription %}<a href="{{ desinscription }}" style="color:#6b7a7f;text-decoration:underline;">Me désinscrire</a>{% else %}<span>(Aperçu ou essai : le lien de désinscription apparaîtra ici pour chaque inscrit.)</span>{% endif %}
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
