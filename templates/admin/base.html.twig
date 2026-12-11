@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
   <link rel="stylesheet" href="{{ asset('styles/controles.css') }}">
   <script src="{{ asset('js/art.js') }}" defer></script>
+  <script src="{{ asset('js/rognage.js') }}" defer></script>
   <script src="{{ asset('js/photos.js') }}" defer></script>
   <script src="{{ asset('js/admin.js') }}" defer></script>
   <script src="{{ asset('js/controles.js') }}" defer></script>
@@ -46,6 +47,8 @@
       {% if is_granted('ROLE_DEVELOPPEUR') %}
         <span class="titre-groupe">Développeur</span>
         <a href="{{ path('admin_deploiement') }}"{% if route == 'admin_deploiement' %} aria-current="page"{% endif %}>{{ m.icone('reglages') }} Déploiement</a>
+        <a href="{{ path('admin_sauvegardes') }}"{% if route == 'admin_sauvegardes' %} aria-current="page"{% endif %}>{{ m.icone('dossier') }} Sauvegardes</a>
+        <a href="{{ path('admin_comptes') }}"{% if route == 'admin_comptes' %} aria-current="page"{% endif %}>{{ m.icone('reglages') }} Comptes</a>
       {% endif %}
     </nav>
     <div class="side-pied">

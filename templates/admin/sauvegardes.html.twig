@@ -1,0 +1,75 @@
+{% extends 'admin/base.html.twig' %}
+{% block titre %}Sauvegardes{% endblock %}
+{% block scripts %}
+  {% if s.demandeEnAttente('base') or s.demandeEnAttente('site') %}<meta http-equiv="refresh" content="15">{% endif %}
+{% endblock %}
+
+{% macro taille(o) %}{% if o >= 1048576 %}{{ (o / 1048576)|number_format(1, ',', ' ') }} Mo{% else %}{{ ((o / 1024)|round(0, 'ceil'))|number_format(0, ',', ' ') }} Ko{% endif %}{% endmacro %}
+
+{% block corps %}
+  <div class="page-tete"><div><h1>Sauvegardes</h1><p>La base de données et les fichiers du site (photos comprises), sauvegardés automatiquement.</p></div></div>
+
+  {% if not s.installe %}
+    <div class="form-erreur-globale" role="alert">Le dossier d'échange du déploiement n'existe pas sur ce serveur : les sauvegardes ne seront pas faites. Voir DEPLOIEMENT.md.</div>
+  {% endif %}
+
+  <form method="post">
+    <input type="hidden" name="_token" value="{{ csrf_token('sauvegardes') }}">
+
+    <section class="card" style="margin-bottom:1.2rem">
+      <h2>Réglages</h2>
+      <p class="card-sous">Chaque mise à jour du site fait aussi sa propre sauvegarde (base et fichiers) : si la mise à jour échoue, elle est rechargée automatiquement.</p>
+      <div class="grille g2">
+        {% for t, titre in { base: 'Base de données', site: 'Fichiers du site' } %}
+          <fieldset style="border:0;padding:0;margin:0">
+            <legend style="font-weight:600;margin-bottom:.6rem">{{ titre }}</legend>
+            <div class="field">
+              <label for="{{ t }}_frequence_h">Fréquence</label>
+              <select id="{{ t }}_frequence_h" name="{{ t }}_frequence_h">
+                {% for h, nom in frequences %}<option value="{{ h }}"{% if reglages[t ~ '_frequence_h'] == h %} selected{% endif %}>{{ nom }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="{{ t }}_garde">Nombre de sauvegardes à garder</label>
+              <input id="{{ t }}_garde" name="{{ t }}_garde" type="number" min="1" max="{{ garde_max }}" value="{{ reglages[t ~ '_garde'] }}">
+            </div>
+          </fieldset>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:1.2rem">
+      <h2>Confirmation</h2>
+      <p class="card-sous">Votre mot de passe est demandé pour chaque action sur cette page.</p>
+      <div class="field" style="max-width:24rem"><label for="motdepasse">Votre mot de passe</label><input id="motdepasse" name="motdepasse" type="password" autocomplete="current-password" required></div>
+      <div class="lettre-actions">
+        <button class="btn btn-primary" name="action" value="reglages">Enregistrer les réglages</button>
+        <button class="btn btn-ghost" name="action" value="base"{% if s.demandeEnAttente('base') %} disabled{% endif %}>{{ s.demandeEnAttente('base') ? 'Sauvegarde de la base en attente…' : 'Sauvegarder la base maintenant' }}</button>
+        <button class="btn btn-ghost" name="action" value="site"{% if s.demandeEnAttente('site') %} disabled{% endif %}>{{ s.demandeEnAttente('site') ? 'Sauvegarde du site en attente…' : 'Sauvegarder le site maintenant' }}</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:1.2rem">
+      <h2>Sauvegardes disponibles</h2>
+      {% set liste = s.liste %}
+      {% if liste is empty %}
+        <p class="card-sous">Aucune sauvegarde pour le moment.</p>
+      {% else %}
+        <p class="card-sous">Saisissez votre mot de passe ci-dessus, puis choisissez « Télécharger ». Ces fichiers contiennent des données confidentielles : gardez-les en lieu sûr.</p>
+        {% for b in liste %}
+          <div class="rangee">
+            <div class="info">
+              <strong style="font:500 1.05rem var(--sans)">{{ b.type == 'base' ? 'Base de données' : 'Fichiers du site' }}</strong>
+              <span>{{ b.date|date('d/m/Y à H\\hi', 'Europe/Paris') }} · {{ {auto: 'automatique', manuelle: 'à la demande', maj: 'avant une mise à jour'}[b.origine] }} · {{ _self.taille(b.taille) }}</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" name="telecharger" value="{{ b.nom }}" type="submit">Télécharger</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </section>
+  </form>
+
+  {% if s.journal %}
+    <section class="card"><h2>Dernières opérations</h2><pre class="journal">{{ s.journal }}</pre></section>
+  {% endif %}
+{% endblock %}

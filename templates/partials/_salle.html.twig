@@ -1,7 +1,7 @@
 {# Tuile de salle : l'œuvre entière, dans une niche en arche (jamais recadrée). Paramètres : s (Salle), i (index), couverture (Oeuvre) #}
 {% set n = s.compterOeuvres %}
 <a class="salle reveal" data-delay="{{ i % 3 }}" href="{{ path('galerie', { salle: s.slug }) }}">
-  <div class="niche"><div class="cadre{% if couverture and couverture.estRonde %} is-rond{% endif %}">{% if couverture %}{{ include('partials/_art.html.twig', { o: couverture }) }}{% endif %}</div></div>
+  <div class="niche" data-fond="{{ (s.id * 5 + i * 3) % 6 }}"><div class="cadre{% if couverture and couverture.estRonde %} is-rond{% endif %}">{% if couverture %}{{ include('partials/_art.html.twig', { o: couverture }) }}{% endif %}</div></div>
   <span class="salle-num">Salle {{ i|romain }}<span class="salle-compte"> · {{ n }} œuvre{{ n > 1 ? 's' }}</span></span>
   <h3>{{ s.nom }}</h3>
   <p>{{ s.accroche }}</p>

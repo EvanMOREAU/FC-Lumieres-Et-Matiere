@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Passkey;
 use App\Entity\User;
 use App\EventSubscriber\DoubleAuthentificationSubscriber;
 use App\Security\QrCode;
@@ -138,7 +139,7 @@ class SecuriteAdminController extends AbstractController
             }
         }
 
-        return $this->render('admin/securite/etat.html.twig', ['user' => $user, 'erreur' => $erreur], new Response(status: $erreur ? 422 : 200));
+        return $this->render('admin/securite/etat.html.twig', ['user' => $user, 'erreur' => $erreur, 'passkeys' => $this->em->getRepository(Passkey::class)->findBy(['user' => $user], ['creeLe' => 'ASC'])], new Response(status: $erreur ? 422 : 200));
     }
 
     private function valider(Request $request, User $user): void

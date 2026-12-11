@@ -70,6 +70,14 @@
   box-shadow: inset 0 0 0 1px rgba(180, 138, 62, 0.45);
 }
 
+/* Chaque niche a son propre sens de dégradé (eau vers sable) : pas de copier-coller d'une arche à l'autre */
+.niche[data-fond="0"] { background: linear-gradient(180deg, #cfe2e6 0%, #e9ece5 55%, #eadbc1 100%); }
+.niche[data-fond="1"] { background: linear-gradient(205deg, #cfe2e6 0%, #e9ece5 50%, #eadbc1 100%); }
+.niche[data-fond="2"] { background: linear-gradient(145deg, #eadbc1 0%, #e9ece5 48%, #cfe2e6 100%); }
+.niche[data-fond="3"] { background: radial-gradient(120% 90% at 85% 12%, #cfe2e6 0%, #e9ece5 50%, #eadbc1 100%); }
+.niche[data-fond="4"] { background: linear-gradient(250deg, #c4dce2 0%, #e9ece5 55%, #eadbc1 100%); }
+.niche[data-fond="5"] { background: radial-gradient(130% 90% at 12% 85%, #eadbc1 0%, #e9ece5 52%, #cfe2e6 100%); }
+
 /* Prochaine exposition : carte claire, marquée d'un bord océan et or */
 .expo-bloc {
   background: var(--nacre-clair);

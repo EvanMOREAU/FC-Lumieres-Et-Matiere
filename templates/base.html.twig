@@ -17,6 +17,7 @@
   {% block scripts %}{% endblock %}
   {% if fc_edition() %}
     <link rel="stylesheet" href="{{ asset('styles/edition.css') }}">
+    <script src="{{ asset('js/rognage.js') }}" defer></script>
     <script src="{{ asset('js/photos.js') }}" defer></script>
     <script src="{{ asset('js/edition.js') }}" defer></script>
   {% endif %}

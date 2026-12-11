@@ -13,7 +13,7 @@ main() {
   cd "$RACINE" || exit 1
   DEMANDES="$RACINE/.deploiement/demandes"
   ETAT="$RACINE/.deploiement/etat"
-  mkdir -p "$ETAT" "$DEMANDES" var/sauvegardes
+  mkdir -p "$ETAT" "$DEMANDES"
 
   BRANCHE="${DEPLOIEMENT_BRANCHE:-main}"
   FPM="${DEPLOIEMENT_FPM:-/run/php/php8.5-fpm.sock}"
@@ -21,6 +21,10 @@ main() {
   exec 9>"$ETAT/verrou"
   flock -n 9 || exit 0
   touch "$ETAT/vu"
+
+  # sauvegardes planifiées et demandées depuis la page « Sauvegardes » (ne bloque jamais la mise à jour)
+  bash "$RACINE/bin/sauvegarder.sh" auto >> "$ETAT/sauvegardes.log" 2>&1
+  [ -f "$ETAT/sauvegardes.log" ] && tail -n 60 "$ETAT/sauvegardes.log" > "$ETAT/sauvegardes.log.tmp" && mv "$ETAT/sauvegardes.log.tmp" "$ETAT/sauvegardes.log"
 
   git() { command git -c core.hooksPath=/dev/null "$@"; }
 
@@ -56,16 +60,22 @@ main() {
     exit 1
   fi
 
-  SAUVEGARDE="var/sauvegardes/$(date +%Y%m%d-%H%M%S).db"
+  # Sauvegarde complète avant toute modification : la base ET les fichiers du site.
+  SAUV_BASE=""
+  SAUV_SITE=""
   if [ -f var/data_prod.db ]; then
     echo "> sauvegarde de la base"
-    if ! php -r '(new PDO("sqlite:var/data_prod.db"))->exec("VACUUM INTO ".var_export($argv[1], true));' "$SAUVEGARDE"; then
-      echo "ARRÊT : sauvegarde impossible."
+    if ! SAUV_BASE="$(bash bin/sauvegarder.sh base maj)"; then
+      echo "ARRÊT : sauvegarde de la base impossible."
       echo echec > "$ETAT/etat"
       exit 1
     fi
-    # on garde les 10 dernières
-    ls -1t var/sauvegardes/*.db 2>/dev/null | tail -n +11 | xargs -r rm -f
+  fi
+  echo "> sauvegarde des fichiers du site"
+  if ! SAUV_SITE="$(bash bin/sauvegarder.sh site maj)"; then
+    echo "ARRÊT : sauvegarde des fichiers impossible."
+    echo echec > "$ETAT/etat"
+    exit 1
   fi
 
   if git merge --ff-only --quiet "$NOUVEAU" && installer; then
@@ -75,7 +85,9 @@ main() {
   else
     echo "ÉCHEC : retour à la version précédente."
     git reset --hard --quiet "$ANCIEN"
-    [ -f "$SAUVEGARDE" ] && cp "$SAUVEGARDE" var/data_prod.db && rm -f var/data_prod.db-wal var/data_prod.db-shm
+    # on recharge les sauvegardes faites juste avant (fichiers, puis base)
+    [ -n "$SAUV_SITE" ] && { bash bin/sauvegarder.sh restaurer "$(basename "$SAUV_SITE")" || echo "ATTENTION : fichiers non restaurés."; }
+    [ -n "$SAUV_BASE" ] && { bash bin/sauvegarder.sh restaurer "$(basename "$SAUV_BASE")" || echo "ATTENTION : base non restaurée."; }
     installer sans-migration || echo "ATTENTION : la remise en état a elle aussi échoué, intervenir à la main."
     echo "$NOUVEAU" > "$ETAT/refusee"
     echo echec > "$ETAT/etat"
