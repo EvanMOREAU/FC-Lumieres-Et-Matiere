@@ -1,0 +1,54 @@
+{% extends 'admin/base.html.twig' %}
+{% block titre %}Comptes{% endblock %}
+
+{% block corps %}
+  <div class="page-tete"><div><h1>Comptes</h1><p>Les personnes qui peuvent entrer dans l'administration.</p></div></div>
+
+  {% if erreur %}<div class="form-erreur-globale" role="alert">{{ erreur }}</div>{% endif %}
+
+  {% if nouveau %}
+    <section class="card" style="margin-bottom:1.2rem">
+      <h2>Compte créé</h2>
+      <p class="card-sous">Transmettez ces informations à la personne par un canal sûr. Le mot de passe ne sera plus affiché.</p>
+      <p>Adresse : <strong>{{ nouveau.email }}</strong></p>
+      <code class="cle-2fa">{{ nouveau.mdp }}</code>
+      <p class="card-sous">À sa première connexion, elle configurera la double authentification. Elle peut ensuite changer son mot de passe (Mon compte) et ajouter une clé d'accès (Sécurité).</p>
+    </section>
+  {% endif %}
+
+  <div class="grille g2">
+    <section class="card">
+      <h2>Créer un compte</h2>
+      <p class="card-sous">Compte d'administration (pas développeur).</p>
+      <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('comptes') }}">
+        <input type="hidden" name="action" value="creer">
+        <div class="field"><label for="c-nom">Prénom</label><input id="c-nom" name="nom" type="text" maxlength="120" value="{{ saisie.nom }}" required></div>
+        <div class="field"><label for="c-email">Adresse e-mail (identifiant de connexion)</label><input id="c-email" name="email" type="email" maxlength="180" value="{{ saisie.email }}" autocomplete="off" required></div>
+        <div class="field"><label for="c-mdp">Votre mot de passe</label><input id="c-mdp" name="motdepasse" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-primary" type="submit">Créer le compte</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Comptes existants</h2>
+      {% for c in comptes %}
+        <div class="rangee">
+          <div class="info">
+            <strong style="font:500 1.05rem var(--sans)">{{ c.nom }}{% if 'ROLE_DEVELOPPEUR' in c.roles %} · développeur{% endif %}</strong>
+            <span>{{ c.email }} · double authentification {{ c.totpCle ? 'activée' : 'non configurée' }}{% if passkeys[c.id] is defined %} · {{ passkeys[c.id] }} clé{{ passkeys[c.id] > 1 ? 's' }} d'accès{% endif %}</span>
+          </div>
+          {% if c != app.user and 'ROLE_DEVELOPPEUR' not in c.roles %}
+            <form method="post" class="lettre-actions">
+              <input type="hidden" name="_token" value="{{ csrf_token('comptes') }}">
+              <input type="hidden" name="action" value="retirer">
+              <input type="hidden" name="id" value="{{ c.id }}">
+              <input type="password" name="motdepasse" placeholder="Votre mot de passe" autocomplete="current-password" aria-label="Votre mot de passe pour retirer {{ c.email }}" required style="max-width:11rem">
+              <button class="btn btn-ghost btn-sm" type="submit">Retirer</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+  </div>
+{% endblock %}

@@ -70,9 +70,13 @@ class DoubleAuthentificationSubscriber implements EventSubscriberInterface
         if (!$this->active && 'prod' !== $this->environnement) {
             return;
         }
+        // déjà passé : code à 6 chiffres, ou connexion par clé d'accès (vérifiée sur l'appareil)
+        if ($session->get(self::SESSION) === $user->getId()) {
+            return;
+        }
         if (!$user->getTotpCle()) {
             $event->setResponse($this->renvoyer($requete->getContentTypeFormat(), 'admin_securite_activer'));
-        } elseif ($session->get(self::SESSION) !== $user->getId()) {
+        } else {
             $event->setResponse($this->renvoyer($requete->getContentTypeFormat(), 'admin_verification'));
         }
     }

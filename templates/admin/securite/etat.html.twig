@@ -1,5 +1,6 @@
 {% extends 'admin/base.html.twig' %}
 {% block titre %}Sécurité{% endblock %}
+{% block scripts %}<script src="{{ asset('js/passkey.js') }}" defer></script>{% endblock %}
 {% block corps %}
   <div class="page-tete"><div><h1>Sécurité</h1><p>La protection de votre accès à l'administration.</p></div></div>
   <section class="card" style="max-width:34rem">
@@ -16,5 +17,24 @@
     {% else %}
       <a class="btn btn-primary" href="{{ path('admin_securite_activer') }}">Activer</a>
     {% endif %}
+  </section>
+
+  <section class="card" style="max-width:34rem;margin-top:1.2rem" data-passkey-ajout data-jeton="{{ csrf_token('passkey') }}" data-options="{{ path('admin_passkey_options') }}" data-enregistrer="{{ path('admin_passkey_enregistrer') }}">
+    <h2>Clés d'accès</h2>
+    <p class="card-sous">Connectez-vous avec l'empreinte, le visage ou le code de votre appareil, sans mot de passe ni code à 6 chiffres. {% if passkeys is empty %}Aucune clé enregistrée.{% endif %}</p>
+    {% for p in passkeys %}
+      <div class="rangee">
+        <div class="info"><strong style="font:500 1.05rem var(--sans)">{{ p.nom }}</strong><span>Ajoutée le {{ p.creeLe|date('d/m/Y') }}{% if p.utiliseLe %} · utilisée le {{ p.utiliseLe|date('d/m/Y') }}{% endif %}</span></div>
+        <form method="post" action="{{ path('admin_passkey_supprimer', { id: p.id }) }}" class="lettre-actions">
+          <input type="hidden" name="_token" value="{{ csrf_token('passkey' ~ p.id) }}">
+          <input type="password" name="motdepasse" placeholder="Mot de passe" autocomplete="current-password" aria-label="Votre mot de passe pour retirer {{ p.nom }}" required style="max-width:11rem">
+          <button class="btn btn-ghost btn-sm" type="submit">Retirer</button>
+        </form>
+      </div>
+    {% endfor %}
+    <p class="form-erreur-globale" role="alert" data-passkey-erreur hidden></p>
+    <div class="field"><label for="passkey-nom">Nom de la clé</label><input id="passkey-nom" type="text" maxlength="80" placeholder="ex. Mon ordinateur, mon téléphone" data-passkey-nom></div>
+    <div class="field"><label for="passkey-mdp">Votre mot de passe</label><input id="passkey-mdp" type="password" autocomplete="current-password" data-passkey-mdp></div>
+    <button class="btn btn-primary" type="button" data-passkey-bouton>Ajouter une clé d'accès</button>
   </section>
 {% endblock %}

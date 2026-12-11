@@ -38,7 +38,7 @@ security:
                 interval: '15 minutes'
 
     access_control:
-        - { path: ^/admin/deploiement, roles: ROLE_DEVELOPPEUR }
+        - { path: ^/admin/(deploiement|sauvegardes|comptes), roles: ROLE_DEVELOPPEUR }
         - { path: ^/admin, roles: ROLE_ADMIN }
 
 when@test:
