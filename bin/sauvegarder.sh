@@ -66,16 +66,16 @@ sauvegarder_site() {
   echo "$cible"
 }
 
-# Garde les $2 sauvegardes les plus récentes de ce type ($1 = base-auto, site-manuelle…).
+# Garde les $2 sauvegardes les plus récentes d'un type ($1 = base ou site), qu'elles soient
+# automatiques, à la demande ou faites avant une mise à jour : c'est le nombre choisi sur la page.
 purger() {
   [ "$2" -ge 1 ] || return 0
-  ls -1t "$SAUV"/"$1"-* 2>/dev/null | tail -n +"$(($2 + 1))" | xargs -r rm -f
+  ls -1t "$SAUV"/"$1"-{auto,manuelle,maj}-*gz 2>/dev/null | tail -n +"$(($2 + 1))" | xargs -r rm -f
 }
 
-purger_tout() {
-  purger base-maj 3; purger site-maj 3
-  purger base-manuelle 10; purger site-manuelle 10
-  purger base-avant-restauration 3
+# Les copies de la base faites juste avant une restauration : les 3 dernières.
+purger_avant_restauration() {
+  ls -1t "$SAUV"/base-avant-restauration-* 2>/dev/null | tail -n +4 | xargs -r rm -f
 }
 
 # Âge, en secondes, de la plus récente sauvegarde de ce type (très grand s'il n'y en a pas).
@@ -103,9 +103,9 @@ auto() {
     if [ "$heures" -ge 1 ] && [ "$(age_derniere "$type-auto")" -ge $((heures * 3600 - 120)) ]; then
       "sauvegarder_$type" auto > /dev/null
     fi
-    purger "$type-auto" "$garde"
+    purger "$type" "$garde"
   done
-  purger_tout
+  purger_avant_restauration
 }
 
 restaurer() {

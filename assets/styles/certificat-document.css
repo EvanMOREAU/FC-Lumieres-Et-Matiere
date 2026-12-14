@@ -20,7 +20,7 @@ header, h1, .oeuvre { position: relative; z-index: 1; }
 .arches--d { right: 5mm; transform: scaleX(-1); }
 
 header { text-align: center; }
-.mono { display: block; font: 600 20pt/1 var(--serif); color: var(--or); }
+.mono { display: block; width: 14mm; height: 14mm; margin: 0 auto 1mm; }
 .marque { font: 600 19pt/1.15 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--ocean); }
 .accroche { font-size: 7.5pt; font-weight: 400; letter-spacing: .34em; text-transform: uppercase; color: var(--or-texte); }
 

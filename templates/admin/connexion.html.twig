@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Connexion — {{ marque.nom }}</title>
-  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
   <link rel="stylesheet" href="{{ asset('styles/controles.css') }}">
   <script src="{{ asset('js/admin.js') }}" defer></script>
@@ -15,7 +16,7 @@
 <body>
 <div class="connexion">
   <div class="connexion-visuel">
-    <span class="mono">FC</span>
+    <img class="mono" src="{{ asset('images/logo-fc.webp') }}" alt="" width="64" height="64">
     <div>
       <h1>Là où la lumière rencontre la matière, <em>votre atelier en ligne.</em></h1>
       <p>Ajoutez vos œuvres, annoncez vos expositions et modifiez votre site en quelques clics.</p>

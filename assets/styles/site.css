@@ -410,9 +410,7 @@ em.or,
 .brand img {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 1px rgba(162, 128, 76, 0.4);
+  object-fit: contain;
 }
 .brand span {
   font-family: var(--serif);

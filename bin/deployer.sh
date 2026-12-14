@@ -8,6 +8,8 @@ main() {
   umask 002
   export PATH="$PATH:/usr/local/bin:/usr/bin:/bin"
   export APP_ENV=prod APP_DEBUG=0 COMPOSER_NO_INTERACTION=1 GIT_TERMINAL_PROMPT=0
+  # pas de cache Composer : le disque est compté, les bibliothèques sont retéléchargées au besoin
+  export COMPOSER_CACHE_DIR=/dev/null
 
   RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   cd "$RACINE" || exit 1

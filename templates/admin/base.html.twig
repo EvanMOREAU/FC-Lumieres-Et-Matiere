@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>{% block titre %}Administration{% endblock %} — {{ marque.nom }}</title>
-  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
   <link rel="stylesheet" href="{{ asset('styles/controles.css') }}">
   <script src="{{ asset('js/art.js') }}" defer></script>
@@ -32,7 +33,7 @@
 <div class="shell">
   <aside class="side" id="menu-lateral" aria-label="Menu de l'administration">
     <a class="side-brand" href="{{ path('admin') }}">
-      <span class="mono">FC</span>
+      <img class="mono" src="{{ asset('images/logo-fc.webp') }}" alt="" width="44" height="44">
       <span><b>{{ marque.nom }}</b><small>Mon espace</small></span>
     </a>
     <nav>

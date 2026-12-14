@@ -6,7 +6,8 @@
   <meta name="robots" content="noindex, nofollow">
   {# ce titre devient le nom proposé pour le fichier PDF #}
   <title>Certificat {{ c.numero }} - {{ o.titre }}</title>
-  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ asset('styles/certificat-document.css') }}">
   <script src="{{ asset('js/certificat.js') }}" defer></script>
 </head>
@@ -23,7 +24,7 @@
     <img class="arches arches--d" src="{{ asset('images/arches-coin.svg') }}" alt="">
 
     <header>
-      <span class="mono">FC</span>
+      <img class="mono" src="{{ asset('images/logo-fc.webp') }}" alt="" width="60" height="60">
       <p class="marque">{{ marque.nom|replace({'FC ': ''}) }}</p>
       <p class="accroche">{{ marque.accroche }}</p>
     </header>

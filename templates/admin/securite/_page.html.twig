@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>{% block titre %}{% endblock %} — {{ marque.nom }}</title>
-  <link rel="icon" href="{{ asset('images/monogramme.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
 </head>
 <body>
 <div class="connexion">
   <div class="connexion-visuel">
-    <span class="mono">FC</span>
+    <img class="mono" src="{{ asset('images/logo-fc.webp') }}" alt="" width="64" height="64">
     <div><h1>Une seconde clé, <em>pour que vous seule entriez.</em></h1><p>Même si quelqu'un découvrait votre mot de passe, il lui manquerait votre téléphone.</p></div>
   </div>
   <div class="connexion-form"><div class="boite">

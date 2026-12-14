@@ -58,7 +58,8 @@ Page **Administration → Sauvegardes** (développeur, mot de passe à chaque ac
   et signalé par e-mail aux développeurs). Ces fichiers contiennent des données confidentielles.
 - Les sauvegardes sont faites par `bin/sauvegarder.sh`, appelé par `bin/deployer.sh` à chaque passage du cron :
   aucune tâche planifiée supplémentaire. Les réglages sont lus dans `.deploiement/demandes/sauvegardes.conf` (nombres seulement).
-- Sauvegardes faites avant une mise à jour : les 3 dernières. À la demande : les 10 dernières.
+- Le nombre à garder vaut pour **toutes** les sauvegardes d'un type (automatiques, à la demande, avant mise à jour) :
+  au-delà, les plus anciennes sont effacées, sans autre limite de durée.
 - Les fichiers sont dans `.deploiement/sauvegardes/` : `base-<origine>-<date>.db.gz` et `site-<origine>-<date>.tgz`.
 
 Remettre une sauvegarde à la main (puis `php bin/console cache:clear --env=prod`) :
@@ -67,6 +68,11 @@ Remettre une sauvegarde à la main (puis `php bin/console cache:clear --env=prod
 bash bin/sauvegarder.sh restaurer base-auto-20261211-030001.db.gz
 bash bin/sauvegarder.sh restaurer site-maj-20261211-101500.tgz
 ```
+
+## Espace disque
+
+- Le déploiement n'utilise pas de cache Composer. Sur un serveur déjà installé, vider l'ancien une fois :
+  `composer clear-cache`.
 
 ## Comptes et clés d'accès
 
