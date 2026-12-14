@@ -13,11 +13,11 @@ body { background: #d9d2c5; color: var(--texte); font: 300 9.5pt/1.45 var(--sans
 
 .feuille { --echelle: 1; position: relative; display: flex; flex-direction: column; gap: 4mm; width: 210mm; height: 297mm; margin: 0 auto 1rem; padding: 9mm 15mm 7mm; overflow: hidden; background: var(--nacre); box-shadow: 0 20px 50px -25px rgba(13,45,68,.5); zoom: var(--echelle); }
 .feuille::after { content: ""; position: absolute; inset: 5mm; border: .3mm solid rgba(180,138,62,.55); pointer-events: none; }
-.coulee { position: absolute; top: -5mm; width: 30mm; height: auto; }
-/* le contenu passe toujours devant les coulées */
+.arches { position: absolute; top: 5mm; width: 42mm; height: auto; }
+/* le contenu passe toujours devant les arches */
 header, h1, .oeuvre { position: relative; z-index: 1; }
-.coulee--g { left: 0; }
-.coulee--d { right: 0; }
+.arches--g { left: 5mm; }
+.arches--d { right: 5mm; transform: scaleX(-1); }
 
 header { text-align: center; }
 .mono { display: block; font: 600 20pt/1 var(--serif); color: var(--or); }

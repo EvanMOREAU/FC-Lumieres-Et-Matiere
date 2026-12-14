@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#b48a3e">
+  <!-- quarts d'arches d'or, pour les angles du certificat (même motif que arches.svg) -->
+  <circle cx="0" cy="0" r="40" stroke-width=".8" stroke-opacity=".8"/>
+  <circle cx="0" cy="0" r="43" stroke-width=".4" stroke-opacity=".6"/>
+  <circle cx="0" cy="0" r="64" stroke-width=".55" stroke-opacity=".55"/>
+  <circle cx="0" cy="0" r="91" stroke-width=".7" stroke-opacity=".45"/>
+  <circle cx="0" cy="0" r="95" stroke-width=".4" stroke-opacity=".3"/>
+</svg>

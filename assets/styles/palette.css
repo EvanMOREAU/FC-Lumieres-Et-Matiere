@@ -1,7 +1,7 @@
 /* =========================================================================
-   Palette « La coulée »
-   Beige dominant, bleu océan et or vif ; le bleu arrive en formes fluides,
-   sans aplats ni encadrés.
+   Palette « Lumière et arches »
+   Beige dominant, bleu océan et or vif ; le fond est habillé de lumière douce
+   et d'arches d'or très fines.
    ========================================================================= */
 
 :root {
@@ -15,27 +15,42 @@
   --ligne: rgba(20, 64, 92, 0.15);
 }
 
-/* Accueil : une coulée traverse l'écran de part en part, sur un beige qui se fond dans la suite */
-.seuil {
-  --coulee: clamp(160px, 22vw, 330px);
-  padding-bottom: calc(var(--coulee) + 1.5rem);
+/* Lumière : de larges halos, très doux, qui restent en place quand la page défile */
+body {
   background:
-    url("../images/coulee-accueil.svg") center bottom / max(100%, 820px) var(--coulee) no-repeat,
-    linear-gradient(180deg, transparent 0%, rgba(222, 196, 150, 0.3) 55%, transparent 100%);
+    radial-gradient(60vmax 50vmax at 8% 12%, rgba(255, 253, 247, 0.95), transparent 70%),
+    radial-gradient(55vmax 55vmax at 96% 45%, rgba(207, 226, 230, 0.45), transparent 70%),
+    radial-gradient(65vmax 50vmax at 20% 100%, rgba(226, 198, 140, 0.28), transparent 70%),
+    var(--nacre);
+  background-attachment: fixed;
+}
+
+/* Arches d'or : posées à même le fond, elles s'estompent en haut et en bas
+   pour qu'on ne voie pas où un bloc s'arrête et où commence le suivant */
+.seuil,
+.section--sable {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+/* Accueil : sous les arches, l'œuvre phare */
+.seuil::after,
+.section--sable::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: url("../images/arches.svg") center bottom / max(100%, 900px) auto no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 72%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 30%, #000 72%, transparent);
 }
 .seuil::before {
   bottom: 30%;
 }
 
-/* Citations et appels : deux coulées encadrent le texte, à même le beige */
-.section--sable {
-  background: var(--nacre);
-}
+/* Citations et appels : le texte se tient sous les mêmes arches */
 .section--sable.citation {
-  background:
-    url("../images/coulee.svg") left center / auto 100% no-repeat,
-    url("../images/coulee-droite.svg") right center / auto 100% no-repeat,
-    var(--nacre);
   min-height: 460px;
   display: grid;
   align-items: center;
@@ -43,25 +58,10 @@
 .citation .wrap {
   max-width: 860px;
 }
-.section--sable:not(.citation) {
-  position: relative;
-  isolation: isolate;
-}
-.section--sable:not(.citation)::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  right: 0;
-  width: min(30vw, 240px);
-  height: min(100%, 270px);
-  background: url("../images/coulee-droite.svg") right top / contain no-repeat;
-  opacity: 0.9;
-}
 
-/* Sections claires : un ciel d'eau très pâle, aux bords ondulés par le dégradé */
+/* Sections claires : un ciel d'eau très pâle, qui naît et s'efface dans le fond */
 .section--nacre-clair {
-  background: linear-gradient(180deg, var(--nacre) 0%, #e8efee 22%, #e8efee 78%, var(--nacre) 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(207, 226, 230, 0.38) 30%, rgba(207, 226, 230, 0.38) 70%, transparent 100%);
 }
 
 /* Salles : des arches où l'eau se retire sur le sable */
@@ -84,21 +84,6 @@
   border: 0;
   border-left: 8px solid var(--bleu);
   box-shadow: 4px 0 0 -2px var(--or-clair) inset, 0 24px 40px -30px rgba(13, 45, 68, 0.55);
-}
-
-@media (max-width: 859px) {
-  /* Sur petit écran, les coulées passent au-dessus et au-dessous du texte */
-  .section--sable.citation {
-    background:
-      url("../images/coulee.svg") left top / auto 150px no-repeat,
-      url("../images/coulee-droite.svg") right bottom / auto 150px no-repeat,
-      var(--nacre);
-    padding-block: 7rem;
-    min-height: 0;
-  }
-  .section--sable:not(.citation)::before {
-    height: 130px;
-  }
 }
 
 /* ---------- Plus d'or : contours des cadres ---------- */
