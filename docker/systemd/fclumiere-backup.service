@@ -1,0 +1,12 @@
+[Unit]
+Description=Sauvegarde fclumiereetmatiere.com (base MariaDB + photos)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=evan
+Group=docker
+Environment=HOME=/home/evan
+ExecStart=/usr/bin/bash /opt/fclumiere/docker/backup.sh
+Nice=10

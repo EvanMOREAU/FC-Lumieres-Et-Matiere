@@ -10,12 +10,13 @@ RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --pr
 
 # --- 2. Application ---
 FROM php:8.4-apache AS app
+LABEL fr.fclumiere=app
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libicu-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libzip-dev curl \
  && docker-php-ext-configure gd --with-jpeg --with-webp \
  && docker-php-ext-install -j"$(nproc)" pdo_mysql intl gd exif bcmath opcache zip \
- && a2enmod rewrite headers remoteip \
+ && a2enmod rewrite headers \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 COPY --from=vendor /usr/bin/composer /usr/local/bin/composer
@@ -32,9 +33,9 @@ COPY . .
 
 # Autoload optimisé, assets compilés (AssetMapper). Aucune variable secrète n'est nécessaire à cette étape.
 RUN composer dump-autoload --no-dev --classmap-authoritative --no-scripts \
- && APP_SECRET=build DATABASE_URL="mysql://x:x@db:3306/x?serverVersion=11.4.0-MariaDB" \
+ && APP_SECRET=build DATABASE_URL="mysql://x:x@db:3306/x?serverVersion=11.8.0-MariaDB" \
     php bin/console importmap:install --no-interaction \
- && APP_SECRET=build DATABASE_URL="mysql://x:x@db:3306/x?serverVersion=11.4.0-MariaDB" \
+ && APP_SECRET=build DATABASE_URL="mysql://x:x@db:3306/x?serverVersion=11.8.0-MariaDB" \
     php bin/console asset-map:compile --no-interaction \
  && rm -f /usr/local/bin/composer \
  && mkdir -p var/cache var/log public/uploads .deploiement \

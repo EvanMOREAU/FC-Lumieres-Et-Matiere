@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'   # chaque lundi : de nouvelles failles peuvent être publiées sans nouveau code
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_SECRET: ci-secret-sans-valeur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, mbstring, pdo_sqlite, sqlite3, gd, exif, bcmath, zip
+          tools: composer
+      - run: composer install --no-interaction --prefer-dist
+      - name: Failles connues des dépendances
+        run: composer audit --locked
+      - name: Tests
+        run: php bin/phpunit
+
+  # Construit les vrais conteneurs et vérifie la base MariaDB : ce qui passe ici est ce qui sera déployé.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: docker
+    steps:
+      - uses: actions/checkout@v4
+      - name: Réglages jetables
+        run: |
+          cp .env.example .env
+          sed -i -e "s/^APP_SECRET=.*/APP_SECRET=$(openssl rand -hex 32)/" \
+                 -e "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 16)/" \
+                 -e "s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=$(openssl rand -hex 16)/" .env
+      - name: Construire et démarrer
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Le site répond avec une base vide
+        run: |
+          for page in / /galeries /expositions /contact /connexion; do
+            curl -fsS -o /dev/null -H 'Host: fclumiereetmatiere.com' -H 'X-Forwarded-Proto: https' "http://127.0.0.1:8081$page"
+            echo "OK $page"
+          done
+      # Une entité modifiée sans migration dans migrations_mariadb/ fait échouer cette étape.
+      - name: La structure MariaDB correspond aux entités
+        run: |
+          docker compose exec -T app php bin/console doctrine:schema:update --dump-sql
+          docker compose exec -T app php bin/console doctrine:schema:validate
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose logs --tail 100

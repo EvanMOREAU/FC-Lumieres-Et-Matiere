@@ -5,7 +5,7 @@ Deux conteneurs, sur un réseau privé :
 | Conteneur | Rôle | Image |
 |---|---|---|
 | `FC-lumiere-et-matiere-app` | le site (PHP 8.4 + Apache) | construite depuis `Dockerfile` |
-| `FC-lumiere-et-matiere-db` | la base de données | `mariadb:11.4` (réglages : `docker/db/fc.cnf`) |
+| `FC-lumiere-et-matiere-db` | la base de données | `mariadb:11.8` (réglages : `docker/db/fc.cnf`) |
 
 Seul le site est joignable de l'extérieur (port `APP_PORT`, sur `127.0.0.1` par défaut). La base n'expose aucun port.
 
@@ -33,7 +33,7 @@ docker exec -it FC-lumiere-et-matiere-app php bin/console app:admin:developpeur 
 ## HTTPS
 
 Le cookie de session est `Secure` : le site doit être servi en HTTPS, par un répartiteur placé devant
-(Nginx, Caddy, Traefik, Cloudflare…) qui envoie vers `127.0.0.1:8080` avec `X-Forwarded-For` et `X-Forwarded-Proto`.
+(Nginx, Caddy, Traefik, Cloudflare…) qui envoie vers `127.0.0.1:8081` avec `X-Forwarded-For` et `X-Forwarded-Proto`.
 `TRUSTED_PROXIES` vaut par défaut `PRIVATE_SUBNETS` ; à resserrer sur l'adresse du répartiteur si besoin.
 
 ## Mise à jour manuelle
@@ -55,5 +55,7 @@ Les photos sont dans le volume `fc-lumiere-et-matiere-uploads`. Stockage limité
 ## À savoir
 
 - Les pages **Administration → Déploiement** et **Sauvegardes** reposent sur `bin/deployer.sh` / `bin/sauvegarder.sh` (git + SQLite + cron)
-  et ne fonctionnent pas dans Docker. La mise à jour passera par GitHub Actions (étape suivante).
+  et ne fonctionnent pas dans Docker. La mise à jour passe par GitHub Actions (`.github/workflows/`), qui lance `docker/deploy.sh` sur le serveur.
+- Sauvegardes du serveur : `docker/backup.sh` et `docker/systemd/`.
+- Toute modification d'entité demande une migration dans `migrations_mariadb/` (vérifié par la CI).
 - Aucun e-mail ne part tant que `MAILER_DSN` n'est pas renseigné.
