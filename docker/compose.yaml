@@ -1,0 +1,74 @@
+# FC Lumière & Matière — production : deux conteneurs.
+#   FC-lumiere-et-matiere-app : le site (PHP/Apache)
+#   FC-lumiere-et-matiere-db  : la base MariaDB (structure seule, aucune donnée au départ)
+#
+# Utilisation (depuis ce dossier) :
+#   cp .env.example .env      # puis remplir les mots de passe
+#   docker compose up -d --build
+name: fc-lumiere-et-matiere
+
+services:
+  db:
+    image: mariadb:11.4
+    container_name: FC-lumiere-et-matiere-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-fc_lumiere}
+      MARIADB_USER: ${DB_USER:-fc_lumiere}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant dans docker/.env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD manquant dans docker/.env}
+      MARIADB_AUTO_UPGRADE: "1"
+      TZ: Europe/Paris
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/fc.cnf:/etc/mysql/conf.d/fc.cnf:ro
+    networks: [interne]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: fc-lumiere-et-matiere-app:latest
+    container_name: FC-lumiere-et-matiere-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "0"
+      APP_SECRET: ${APP_SECRET:?APP_SECRET manquant dans docker/.env}
+      DATABASE_URL: mysql://${DB_USER:-fc_lumiere}:${DB_PASSWORD}@db:3306/${DB_NAME:-fc_lumiere}?serverVersion=11.4.0-MariaDB&charset=utf8mb4
+      DEFAULT_URI: ${SITE_URL:?SITE_URL manquant dans docker/.env}
+      MAILER_DSN: ${MAILER_DSN:-null://null}
+      ATELIER_EMAIL: ${ATELIER_EMAIL:?ATELIER_EMAIL manquant dans docker/.env}
+      SITE_EMAIL: ${SITE_EMAIL:?SITE_EMAIL manquant dans docker/.env}
+      ADMIN_2FA: ${ADMIN_2FA:-1}
+      # le répartiteur HTTPS devant le site (réseaux privés Docker compris)
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-PRIVATE_SUBNETS}
+      TZ: Europe/Paris
+    volumes:
+      - uploads:/var/www/html/public/uploads
+      - logs:/var/www/html/var/log
+    ports:
+      # par défaut accessible seulement depuis le serveur : le répartiteur HTTPS vient s'y brancher
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:80"
+    networks: [interne]
+
+networks:
+  interne:
+    name: fc-lumiere-et-matiere-interne
+
+volumes:
+  db_data:
+    name: fc-lumiere-et-matiere-db-data
+  uploads:
+    name: fc-lumiere-et-matiere-uploads
+  logs:
+    name: fc-lumiere-et-matiere-logs

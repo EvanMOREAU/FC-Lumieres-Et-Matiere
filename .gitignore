@@ -27,3 +27,7 @@
 ###> déploiement ###
 /.deploiement/
 ###< déploiement ###
+
+###> docker ###
+/docker/.env
+###< docker ###

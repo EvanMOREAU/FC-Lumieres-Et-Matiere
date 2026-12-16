@@ -1,0 +1,9 @@
+# Réglages MariaDB pour FC-lumiere-et-matiere-db (petit site, peu de mémoire)
+[mysqld]
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+innodb_buffer_pool_size = 64M
+max_connections = 40
+skip-name-resolve
+# journaux binaires inutiles ici : ils prennent de la place (stockage limité)
+skip-log-bin
