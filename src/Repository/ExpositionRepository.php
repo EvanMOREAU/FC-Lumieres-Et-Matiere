@@ -32,6 +32,15 @@ class ExpositionRepository extends ServiceEntityRepository
             ->getQuery()->getResult();
     }
 
+    /** @return Exposition[] événements qui ont des photos, le plus récent d'abord */
+    public function findAvecPhotos(): array
+    {
+        return $this->createQueryBuilder('e')
+            ->innerJoin('e.photos', 'p')->addSelect('p')
+            ->orderBy('e.debut', 'DESC')->addOrderBy('p.id', 'ASC')
+            ->getQuery()->getResult();
+    }
+
     public function findProchaine(): ?Exposition
     {
         return $this->findAVenir()[0] ?? null;

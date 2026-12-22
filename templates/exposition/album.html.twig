@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block page %}expositions{% endblock %}
+{% block title %}{{ e.titre }} en images — {{ marque.nom }}{% endblock %}
+{% block description %}Les photos de « {{ e.titre }} », {{ e|periode }}.{% endblock %}
+{% block scripts %}<script src="{{ asset('js/album.js') }}" defer></script>{% endblock %}
+
+{% block body %}
+  <header class="page-tete">
+    <div class="wrap">
+      <p class="eyebrow">{{ e|periode }}{% if e.lieu %} · {{ e.lieu }}{% endif %}</p>
+      <h1>{{ fc_champ(e, 'titre') }}</h1>
+      <a class="lien" href="{{ path('expositions') }}">Toutes les expositions <span class="fleche">→</span></a>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <ul class="album">
+        {% for p in e.photos %}
+          <li><a href="{{ p.chemin }}" data-album-photo><img src="{{ p.chemin }}" alt="{{ e.titre }}, photo {{ loop.index }}" width="{{ p.largeur }}" height="{{ p.hauteur }}" loading="lazy"></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <dialog class="visionneuse" id="album-visionneuse" aria-label="Photo en grand">
+    <button type="button" class="visionneuse-fermer" data-fermer>Fermer</button>
+    <div class="visionneuse-inner"><img alt=""></div>
+    <button type="button" class="album-nav album-nav--prec" data-pas="-1" aria-label="Photo précédente">‹</button>
+    <button type="button" class="album-nav album-nav--suiv" data-pas="1" aria-label="Photo suivante">›</button>
+  </dialog>
+{% endblock %}

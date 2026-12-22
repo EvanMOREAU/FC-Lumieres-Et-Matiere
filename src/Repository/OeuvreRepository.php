@@ -24,7 +24,7 @@ class OeuvreRepository extends ServiceEntityRepository
             ->getQuery()->getResult();
     }
 
-    /** @return Oeuvre[] ordre d'accrochage : disponibles, puis commandes, puis vendues ; les plus récentes d'abord */
+    /** @return Oeuvre[] ordre d'accrochage : disponibles puis vendues ; les plus récentes d'abord */
     public function findPourGalerie(): array
     {
         $oeuvres = $this->findOrdonnees();
@@ -58,10 +58,10 @@ class OeuvreRepository extends ServiceEntityRepository
         return array_values(array_filter(array_map(static fn (string $s) => $trouvees[$s] ?? null, $slugs)));
     }
 
-    /** @return Oeuvre[] œuvres en collection privée ou sur commande, par année d'acquisition décroissante */
+    /** @return Oeuvre[] œuvres en collection privée, par année d'acquisition décroissante */
     public function findParcours(): array
     {
-        $oeuvres = $this->findParStatut(StatutOeuvre::Vendue, StatutOeuvre::Commande);
+        $oeuvres = $this->findParStatut(StatutOeuvre::Vendue);
         usort($oeuvres, static fn (Oeuvre $a, Oeuvre $b) => ($b->getParcoursAnnee() ?? $b->getAnnee()) <=> ($a->getParcoursAnnee() ?? $a->getAnnee()));
 
         return $oeuvres;

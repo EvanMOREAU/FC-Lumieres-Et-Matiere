@@ -15,7 +15,7 @@
       {% if phare %}
         <div class="reveal">
           <div class="cadre cadre--or">{{ include('partials/_art.html.twig', { o: phare }) }}</div>
-          <p class="carte-sous" style="margin-top:1rem">« {{ phare.titre }} », réalisée sur commande{% if phare.slug == 'rivage-d-albatre' %} pour un salon face à la mer{% endif %}. <span class="tag-exemple">exemple</span></p>
+          <p class="carte-sous" style="margin-top:1rem">« {{ phare.titre }} »</p>
         </div>
       {% endif %}
     </div>
@@ -33,18 +33,6 @@
         <li class="reveal" data-delay="2"><h3>{{ fc('commandes.la-creation', 'La création') }}</h3><p>{{ fc('commandes.trois-six-semaines-atelier', 'Trois à six semaines à l\'atelier. Je partage des photos des étapes clés.') }}</p></li>
         <li class="reveal" data-delay="3"><h3>{{ fc('commandes.la-remise', 'La remise') }}</h3><p>{{ fc('commandes.livraison-soignee-ou-installation', 'Livraison soignée ou installation, avec certificat d\'authenticité.') }}</p></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="titre-realisees">
-    <div class="wrap">
-      <div class="section-tete">
-        <p class="eyebrow">{{ fc('commandes.deja-realisees', 'Déjà réalisées') }}</p>
-        <h2 id="titre-realisees">{{ fc('commandes.elles-ont-commence-par', 'Elles ont commencé par une conversation') }}</h2>
-      </div>
-      <div class="mur-galerie" style="padding-bottom:0">
-        {% for o in realisees %}{{ include('partials/_carte.html.twig', { o: o }) }}{% endfor %}
-      </div>
     </div>
   </section>
 

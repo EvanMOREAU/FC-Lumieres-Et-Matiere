@@ -37,9 +37,12 @@ jobs:
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          # Retire les fins de ligne Windows (CRLF) : une clé générée sous Windows est refusée par OpenSSH sous Linux.
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/id_deploy > /dev/null 2>&1 \
+            || { echo "::error::DEPLOY_SSH_KEY est illisible (clé tronquée ou protégée par phrase de passe). Recrée le secret."; exit 1; }
 
       - name: Déployer
         env:

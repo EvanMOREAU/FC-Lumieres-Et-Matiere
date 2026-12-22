@@ -67,8 +67,8 @@
       </div>
 
       <div class="field"><span class="lbl">{{ form.statut.vars.label }}</span>
-        {% set descr = { disponible: "Visible sur le site, avec son prix. Vos visiteurs peuvent vous la demander.", vendue: "Elle a trouvé sa maison. Elle reste visible, sans prix, dans les collections privées.", commande: "Créée pour quelqu'un à sa demande. Elle rejoint les collections privées." } %}
-        {% set titres = { disponible: 'Disponible', vendue: 'Vendue', commande: 'Réalisée sur commande' } %}
+        {% set descr = { disponible: "Visible sur le site, avec son prix. Vos visiteurs peuvent vous la demander.", vendue: "Elle a trouvé sa maison. Elle reste visible, sans prix, dans les collections privées." } %}
+        {% set titres = { disponible: 'Disponible', vendue: 'Vendue' } %}
         <div class="choice-cards">
           {% for r in form.statut %}<label class="choice-card">{{ form_widget(r) }}<span class="cc-body"><strong>{{ titres[r.vars.value] }}</strong><small>{{ descr[r.vars.value] }}</small></span></label>{% endfor %}
         </div>
@@ -79,7 +79,7 @@
         <div data-si-statut="disponible">{{ form_row(form.prix) }}</div>
         {{ form_row(form.annee) }}
       </div>
-      <div data-si-statut="vendue commande">
+      <div data-si-statut="vendue">
         <div class="astuce">{{ m.icone('idee') }}<span>Facultatif : racontez où vit l'œuvre aujourd'hui. Demandez toujours l'accord de la personne.</span></div>
         <div class="cols">{{ form_row(form.parcoursAnnee) }}{{ form_row(form.parcoursLieu) }}</div>
         {{ form_row(form.parcoursMot) }}

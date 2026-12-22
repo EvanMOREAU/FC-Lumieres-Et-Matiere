@@ -8,11 +8,11 @@
 
   const encoder = (toile, type) => new Promise((ok) => toile.toBlob(ok, type, 0.9));
 
-  async function preparer(fichier) {
+  async function preparer(fichier, max = MAX) {
     if (!fichier || !/^image\/(jpeg|png|webp)$/.test(fichier.type)) return fichier;
     try {
       const image = await createImageBitmap(fichier, { imageOrientation: "from-image" });
-      const k = Math.min(1, MAX / Math.max(image.width, image.height));
+      const k = Math.min(1, max / Math.max(image.width, image.height));
       const toile = document.createElement("canvas");
       toile.width = Math.round(image.width * k);
       toile.height = Math.round(image.height * k);

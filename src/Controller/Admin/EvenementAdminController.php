@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Exposition;
 use App\Form\ExpositionType;
 use App\Repository\ExpositionRepository;
+use App\Service\Televersement;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -40,12 +41,14 @@ class EvenementAdminController extends AbstractController
     }
 
     #[Route('/{id<\d+>}/supprimer', name: 'admin_evenement_delete', methods: ['POST'])]
-    public function supprimer(Request $request, Exposition $e): Response
+    public function supprimer(Request $request, Exposition $e, Televersement $televersement): Response
     {
         if ($this->isCsrfTokenValid('evenement'.$e->getId(), $request->request->getString('_token'))) {
             $titre = $e->getTitre();
+            $chemins = $e->getPhotos()->map(static fn ($p) => $p->getChemin())->toArray();
             $this->em->remove($e);
             $this->em->flush();
+            array_map($televersement->supprimer(...), $chemins);
             $this->addFlash('succes', "« $titre » a été supprimé.");
         }
 

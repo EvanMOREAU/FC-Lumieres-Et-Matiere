@@ -119,13 +119,11 @@ class EchangeController extends AbstractController
             return $this->redirectToRoute('commandes', ['_fragment' => 'demande']);
         }
 
-        $commandes = $oeuvres->findParStatut(StatutOeuvre::Commande);
         $vendues = $oeuvres->findParStatut(StatutOeuvre::Vendue);
 
         return $this->render('echange/commandes.html.twig', [
             'form' => $form,
-            'phare' => $commandes[0] ?? $vendues[0] ?? null,
-            'realisees' => array_merge($commandes, \array_slice($vendues, 0, 1)),
+            'phare' => $vendues[0] ?? null,
         ]);
     }
 

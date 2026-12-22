@@ -17,7 +17,18 @@ class ExpositionController extends AbstractController
     {
         return $this->render('exposition/index.html.twig', [
             'expositions' => $expositions->findAVenir(),
+            'albums' => $expositions->findAvecPhotos(),
         ]);
+    }
+
+    #[Route('/expositions/{id<\d+>}/photos', name: 'exposition_album')]
+    public function album(Exposition $e): Response
+    {
+        if ($e->getPhotos()->isEmpty()) {
+            throw $this->createNotFoundException("Cet événement n'a pas encore de photos.");
+        }
+
+        return $this->render('exposition/album.html.twig', ['e' => $e]);
     }
 
     /** Fichier iCalendar, pour « Ajouter à mon agenda ». */

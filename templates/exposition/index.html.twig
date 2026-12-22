@@ -26,6 +26,7 @@
                 <p class="lieu">{{ fc_champ(e, 'lieu') }}</p>
                 <p>{{ e|periode }}.{% if e.note %} {{ e.note }}{% endif %}</p>
                 <div class="actions">
+                  {% if e.photos|length %}<a class="lien" href="{{ path('exposition_album', { id: e.id }) }}">Voir les photos <span class="fleche">→</span></a>{% endif %}
                   <a class="lien" href="{{ path('exposition_ics', { id: e.id }) }}">Ajouter à mon agenda <span class="fleche">→</span></a>
                   <a class="lien" href="{{ path('contact', { objet: 'visite' }) }}">Prévenir de ma venue <span class="fleche">→</span></a>
                 </div>
@@ -36,6 +37,26 @@
       {% endif %}
     </div>
   </section>
+
+  {% if albums %}
+    <section class="section" aria-labelledby="titre-images">
+      <div class="wrap">
+        <div class="section-tete">
+          <p class="eyebrow">{{ fc('expositions.en-images', 'En images') }}</p>
+          <h2 id="titre-images">{{ fc('expositions.salons-et-rencontres', 'Salons et rencontres') }}</h2>
+        </div>
+        <ul class="albums">
+          {% for e in albums %}
+            <li><a href="{{ path('exposition_album', { id: e.id }) }}">
+              <img src="{{ e.photos.first.chemin }}" alt="" width="{{ e.photos.first.largeur }}" height="{{ e.photos.first.hauteur }}" loading="lazy">
+              <strong>{{ e.titre }}</strong>
+              <span>{{ e|periode }} · {{ e.photos|length }} photo{{ e.photos|length > 1 ? 's' }}</span>
+            </a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
 
   <section class="section section--sable centre">
     <div class="wrap wrap--etroit">

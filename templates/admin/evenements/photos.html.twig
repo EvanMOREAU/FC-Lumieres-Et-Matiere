@@ -1,0 +1,38 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as m %}
+{% block titre %}Photos — {{ e.titre }}{% endblock %}
+{% block scripts %}<script src="{{ asset('js/album-admin.js') }}" defer></script>{% endblock %}
+
+{% block corps %}
+  <div class="page-tete">
+    <div><h1>Photos de « {{ e.titre }} »</h1><p>{{ e|periode }}. Les photos sont fortement allégées à l'envoi pour prendre très peu de place.</p></div>
+    <div class="actions">
+      {% if e.photos|length %}<a class="btn btn-ghost" href="{{ path('exposition_album', { id: e.id }) }}" target="_blank" rel="noopener">{{ m.icone('oeil') }} Voir l'album</a>{% endif %}
+      <a class="btn btn-ghost" href="{{ path('admin_evenements') }}">{{ m.icone('fleche-g') }} Retour à l'agenda</a>
+    </div>
+  </div>
+
+  <form class="card" method="post" enctype="multipart/form-data" action="{{ path('admin_evenement_photos_ajouter', { id: e.id }) }}" data-album>
+    <input type="hidden" name="_token" value="{{ csrf_token('album' ~ e.id) }}">
+    <label class="lbl" for="album-photos">Choisissez une ou plusieurs photos</label>
+    <input type="file" id="album-photos" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple required>
+    <p class="help-text" data-album-etat role="status" aria-live="polite"></p>
+    <button type="submit" class="btn btn-or">{{ m.icone('plus') }} Ajouter les photos</button>
+  </form>
+
+  {% if e.photos|length %}
+    <h2 class="titre-section">{{ e.photos|length }} photo{{ e.photos|length > 1 ? 's' }} · {{ (e.poidsPhotos / 1024)|round }} Ko au total</h2>
+    <ul class="album-admin">
+      {% for p in e.photos %}
+        <li>
+          <img src="{{ p.chemin }}" alt="Photo {{ loop.index }}" width="{{ p.largeur }}" height="{{ p.hauteur }}" loading="lazy">
+          <span>{{ (p.poids / 1024)|round }} Ko</span>
+          <form method="post" action="{{ path('admin_evenement_photo_supprimer', { id: e.id, photo: p.id }) }}" data-confirmer="Cette photo sera définitivement effacée." data-titre="Supprimer cette photo ?">
+            <input type="hidden" name="_token" value="{{ csrf_token('photo' ~ p.id) }}">
+            <button class="btn btn-icone" aria-label="Supprimer la photo {{ loop.index }}" title="Supprimer">{{ m.icone('corbeille') }}</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

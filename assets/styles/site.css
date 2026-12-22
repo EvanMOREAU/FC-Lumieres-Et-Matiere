@@ -3,7 +3,7 @@
    Concept : « le fil d'or » — un seul ornement, des œuvres au premier plan.
    ========================================================================= */
 
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap");
 
 :root {
   --nacre: #f7efe4;
@@ -365,6 +365,11 @@ em.or,
 .lien:hover .fleche {
   transform: translateX(5px);
 }
+.lien--fort {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
 
 .tag-exemple {
   display: inline-block;
@@ -690,10 +695,6 @@ body.menu-ouvert {
 .statut--vendue::before {
   background: transparent;
 }
-.statut--commande::before {
-  background: var(--bleu);
-  border-color: var(--bleu);
-}
 
 /* ---------- Apparitions ---------- */
 
@@ -828,7 +829,7 @@ body.menu-ouvert {
   max-width: 1180px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   justify-items: center;
 }
@@ -911,7 +912,7 @@ body.menu-ouvert {
 /* Œuvres choisies : accrochage asymétrique */
 .accrochage {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: clamp(2rem, 4vw, 3.5rem) clamp(1rem, 3vw, 2.5rem);
   align-items: end;
 }
@@ -1437,7 +1438,7 @@ body.menu-ouvert {
 }
 .cartel dl > div {
   display: grid;
-  grid-template-columns: 8.5rem 1fr;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
   gap: 1rem;
   padding: 0.85rem 0;
   border-bottom: 1px solid var(--ligne);
@@ -1666,7 +1667,7 @@ details.repli p {
 }
 .chrono li {
   display: grid;
-  grid-template-columns: 5.5rem 1fr;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: 1.5rem;
   padding: 1.2rem 0;
   border-bottom: 1px solid var(--ligne);
@@ -1700,7 +1701,7 @@ details.repli p {
   position: relative;
   counter-increment: e;
   display: grid;
-  grid-template-columns: 3.2rem 1fr;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
   gap: 1.6rem;
   padding-bottom: clamp(2.5rem, 5vw, 3.8rem);
 }
@@ -1731,7 +1732,7 @@ details.repli p {
 
 .matieres {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1rem, 2.5vw, 2rem);
 }
 .matiere .echantillon {
@@ -1912,41 +1913,41 @@ details.repli p {
     columns: 2;
   }
   .matieres {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .formulaire {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
 @media (min-width: 860px) {
   .intention {
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 4rem;
   }
   .duo {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .duo--inverse > :first-child {
     order: 2;
   }
   .pied-grille {
-    grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
   }
   .trio {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pas {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .expo-bloc {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .expo {
-    grid-template-columns: 11rem 1fr;
+    grid-template-columns: 11rem minmax(0, 1fr);
   }
   .salle-intro {
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: end;
   }
   .mur-cartel {
@@ -1973,14 +1974,14 @@ details.repli p {
     columns: 3;
   }
   .matieres {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 900px) {
   .salles {
     grid-auto-flow: row;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     overflow: visible;
     row-gap: clamp(3rem, 5vw, 4.5rem);
   }
@@ -1998,7 +1999,7 @@ details.repli p {
 
 @media (max-width: 859px) {
   .accrochage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .accrochage > * {
     grid-column: auto !important;
@@ -2038,7 +2039,7 @@ details.repli p {
     display: none;
   }
   .cartel dl > div {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.2rem;
   }
   .regard {
@@ -2301,10 +2302,10 @@ details.repli p {
 }
 @media (min-width: 760px) {
   .portes {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .porte {
-    grid-template-columns: 0.9fr 1.1fr;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 }
 
@@ -2320,7 +2321,7 @@ details.repli p {
 }
 .parcours-visuels {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 1rem;
   align-items: end;
 }
@@ -2334,7 +2335,7 @@ details.repli p {
 }
 .parcours dl > div {
   display: grid;
-  grid-template-columns: 9rem 1fr;
+  grid-template-columns: 9rem minmax(0, 1fr);
   gap: 1rem;
   padding: 0.7rem 0;
   border-bottom: 1px solid var(--ligne);
@@ -2361,7 +2362,7 @@ details.repli p {
 }
 @media (min-width: 900px) {
   .parcours {
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
   .parcours:nth-child(even) .parcours-visuels {
     order: 2;
@@ -2544,7 +2545,7 @@ details.repli p {
 /* Page Galeries : toutes les salles visibles, sans carrousel */
 .salles--grille {
   grid-auto-flow: row;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: visible;
   row-gap: 2.5rem;
 }
@@ -2553,14 +2554,14 @@ details.repli p {
 }
 @media (min-width: 900px) {
   .salles--grille {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 /* Portes d'entrée : l'œuvre un peu plus présente */
 @media (min-width: 760px) {
   .porte {
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 }
 
@@ -2584,7 +2585,7 @@ details.repli p {
 /* Contact : rappel de l'œuvre concernée */
 .rappel-oeuvre {
   display: grid;
-  grid-template-columns: 96px 1fr;
+  grid-template-columns: 96px minmax(0, 1fr);
   gap: 1.2rem;
   align-items: center;
   margin: 2rem 0;
@@ -2633,3 +2634,42 @@ a.puce {
 
 /* Pastilles de salles : texte centré verticalement */
 .puce { display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding-block: 0; padding-top: 2px; }
+
+/* Photos des événements */
+.albums, .album { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.albums a { display: grid; gap: .3rem; }
+.albums img, .album img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.albums strong { font: 500 1.5rem/1.2 var(--serif); margin-top: .5rem; }
+.albums span { color: var(--texte-doux); font-size: .9rem; }
+.album { gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.visionneuse-inner > img { max-width: 100%; max-height: calc(100vh - 6rem); width: auto; height: auto; object-fit: contain; }
+.album-nav { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(247, 239, 228, .4); background: rgba(16, 27, 31, .7); color: var(--nacre); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.album-nav--prec { left: .8rem; }
+.album-nav--suiv { right: .8rem; }
+
+/* ---------- Correctif iOS : pas de grossissement au défilement ----------
+   Les colonnes en « fr » ont un minimum « auto » : sur Safari iOS, avec les
+   padding en % et les aspect-ratio, il est recalculé à chaque mise en page
+   et fait enfler les tuiles. On fige les pistes et on isole les tuiles. */
+.salles,
+.salles--grille,
+.accrochage,
+.mur-galerie {
+  min-width: 0;
+  max-width: 100%;
+}
+.salle,
+.carte,
+.niche,
+.niche .cadre,
+.art {
+  min-width: 0;
+  max-width: 100%;
+}
+.niche {
+  contain: inline-size;
+}
+html,
+body {
+  overflow-x: clip;
+}

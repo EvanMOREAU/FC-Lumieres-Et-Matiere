@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\ExpositionRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -39,11 +41,17 @@ class Exposition
     #[ORM\Column(type: Types::TEXT)]
     private string $note = '';
 
+    /** @var Collection<int, PhotoEvenement> */
+    #[ORM\OneToMany(targetEntity: PhotoEvenement::class, mappedBy: 'exposition', cascade: ['remove'])]
+    #[ORM\OrderBy(['id' => 'ASC'])]
+    private Collection $photos;
+
     public function __construct(string $titre, \DateTimeImmutable $debut, ?\DateTimeImmutable $fin = null)
     {
         $this->titre = $titre;
         $this->debut = $debut;
         $this->fin = $fin ?? $debut;
+        $this->photos = new ArrayCollection();
     }
 
     public function getId(): ?int { return $this->id; }
@@ -65,6 +73,11 @@ class Exposition
 
     public function getNote(): string { return $this->note; }
     public function setNote(?string $note): static { $this->note = $note ?? '';  return $this; }
+
+    /** @return Collection<int, PhotoEvenement> */
+    public function getPhotos(): Collection { return $this->photos; }
+    /** Place occupée par les photos, en octets. */
+    public function getPoidsPhotos(): int { return array_sum($this->photos->map(static fn (PhotoEvenement $p) => $p->getPoids())->toArray()); }
 
     public function surUnJour(): bool { return $this->debut->format('Y-m-d') === $this->fin->format('Y-m-d'); }
     public function memeMois(): bool { return $this->debut->format('Y-m') === $this->fin->format('Y-m'); }

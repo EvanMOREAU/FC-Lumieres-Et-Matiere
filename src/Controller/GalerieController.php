@@ -19,7 +19,7 @@ class GalerieController extends AbstractController
     public function galeries(SalleRepository $salles, OeuvreRepository $oeuvres): Response
     {
         $dispo = $oeuvres->findParStatut(StatutOeuvre::Disponible);
-        $prives = $oeuvres->findParStatut(StatutOeuvre::Vendue, StatutOeuvre::Commande);
+        $prives = $oeuvres->findParStatut(StatutOeuvre::Vendue);
 
         return $this->render('galerie/galeries.html.twig', [
             'salles' => $salles->findOrdonnees(),

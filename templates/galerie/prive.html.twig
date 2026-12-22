@@ -32,7 +32,7 @@
               <span class="statut statut--{{ o.statut.value }}">{{ o.statut.label }}</span>
               <dl>
                 <div><dt>Créée en</dt><dd>{{ o.annee }}</dd></div>
-                <div><dt>{{ o.statut.value == 'commande' ? 'Commandée en' : 'Acquise en' }}</dt><dd>{{ o.parcoursAnnee }}</dd></div>
+                <div><dt>Acquise en</dt><dd>{{ o.parcoursAnnee }}</dd></div>
                 <div><dt>Vit aujourd'hui</dt><dd>{{ o.parcoursLieu }}</dd></div>
                 <div><dt>Dimensions</dt><dd>{{ o.largeur|nombre }} × {{ o.hauteur|nombre }} cm</dd></div>
               </dl>

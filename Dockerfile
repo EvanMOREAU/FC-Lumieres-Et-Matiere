@@ -13,8 +13,8 @@ FROM php:8.4-apache AS app
 LABEL fr.fclumiere=app
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libicu-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libzip-dev curl \
- && docker-php-ext-configure gd --with-jpeg --with-webp \
+ && apt-get install -y --no-install-recommends libicu-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libavif-dev libzip-dev curl \
+ && docker-php-ext-configure gd --with-jpeg --with-webp --with-avif \
  && docker-php-ext-install -j"$(nproc)" pdo_mysql intl gd exif bcmath opcache zip \
  && a2enmod rewrite headers \
  && apt-get clean && rm -rf /var/lib/apt/lists/*

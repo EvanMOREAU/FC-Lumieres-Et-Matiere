@@ -6,7 +6,7 @@
 {% block corps %}
   <div class="page-tete">
     <div><h1>{{ nouveau ? 'Annoncer un événement' : e.titre }}</h1><p>Il apparaîtra dans l'agenda de votre site dès l'enregistrement.</p></div>
-    <div class="actions"><a class="btn btn-ghost" href="{{ path('admin_evenements') }}">{{ m.icone('fleche-g') }} Retour à l'agenda</a></div>
+    <div class="actions">{% if not nouveau %}<a class="btn btn-ghost" href="{{ path('admin_evenement_photos', { id: e.id }) }}">{{ m.icone('image') }} Photos</a>{% endif %}<a class="btn btn-ghost" href="{{ path('admin_evenements') }}">{{ m.icone('fleche-g') }} Retour à l'agenda</a></div>
   </div>
 
   {{ form_start(form) }}
@@ -31,7 +31,7 @@
       <span class="wz-num">Étape 2</span>
       <h2>À quelle date ?</h2>
       <p class="intro">Si l'événement ne dure qu'une journée, laissez « Dernier jour » vide.</p>
-      <div class="cols">{{ form_row(form.debut) }}{{ form_row(form.fin) }}</div>
+      <div class="cols">{{ form_row(form.debut) }}{{ form_row(form.fin, nouveau and not form.vars.submitted ? { value: '' } : {}) }}</div>
     </div></section>
 
     <section class="wz-etape" data-titre="Où et détails"><div class="card">

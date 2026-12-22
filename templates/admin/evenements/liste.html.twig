@@ -12,8 +12,9 @@
     </div>
     <span class="badge badge-neutre badge-vendue">{{ constant('App\\Entity\\Exposition::TYPES')[e.type] ?? 'Événement' }}</span>
     <div class="outils-rangee">
+      <a class="btn btn-ghost btn-sm" href="{{ path('admin_evenement_photos', { id: e.id }) }}">{{ m.icone('image') }} Photos{% if e.photos|length %} ({{ e.photos|length }}){% endif %}</a>
       <a class="btn btn-ghost btn-sm" href="{{ path('admin_evenement_edit', { id: e.id }) }}">{{ m.icone('crayon') }} Modifier</a>
-      <form method="post" action="{{ path('admin_evenement_delete', { id: e.id }) }}" data-confirmer="« {{ e.titre }} » sera retiré de l'agenda du site." data-titre="Supprimer cet événement ?">
+      <form method="post" action="{{ path('admin_evenement_delete', { id: e.id }) }}" data-confirmer="« {{ e.titre }} » sera retiré de l'agenda du site{% if e.photos|length %}, et ses {{ e.photos|length }} photo(s) effacées{% endif %}." data-titre="Supprimer cet événement ?">
         <input type="hidden" name="_token" value="{{ csrf_token('evenement' ~ e.id) }}">
         <button class="btn btn-icone" aria-label="Supprimer {{ e.titre }}" title="Supprimer">{{ m.icone('corbeille') }}</button>
       </form>
