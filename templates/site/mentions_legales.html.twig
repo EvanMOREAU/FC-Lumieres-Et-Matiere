@@ -1,17 +1,52 @@
 {% extends 'base.html.twig' %}
 {% block title %}Mentions légales — {{ marque.nom }}{% endblock %}
+{% block description %}Mentions légales de {{ marque.nom }} : éditeur du site, hébergement, propriété intellectuelle, données personnelles et cookies.{% endblock %}
 
 {% block body %}
+  {# Les crochets [ ] signalent les informations à compléter : clic sur le texte en mode édition (?fc_edit=1). #}
   <header class="page-tete">
     <div class="wrap wrap--etroit">
       <p class="eyebrow">{{ fc('mentions.rubrique', 'Informations') }}</p>
       <h1>{{ fc('mentions.titre', 'Mentions légales') }}</h1>
-      <p class="lead doux">{{ fc('mentions.intro', '[Texte à rédiger et à faire valider avant la mise en ligne.]') }}</p>
+      <p class="lead doux">{{ fc('mentions.intro', 'Les informations légales du site ' ~ marque.nom|e ~ ', son éditeur, son hébergeur, et la manière dont vos données personnelles sont traitées.') }}</p>
     </div>
   </header>
   <section class="section">
-    <div class="wrap wrap--etroit">
-      <p>{{ fc('mentions.texte', 'Cliquez ici pour écrire ce texte. Les retours à la ligne sont conservés.') }}</p>
+    <div class="wrap wrap--etroit texte-legal">
+
+      <h2 class="h3">{{ fc('mentions.editeur-titre', 'Éditeur du site') }}</h2>
+      <p>{{ fc('mentions.editeur-texte', 'Le site ' ~ marque.nom|e ~ ' est édité par ' ~ marque.artiste|e ~ ', artiste, [statut : ex. artiste-auteur / micro-entrepreneur], SIRET [numéro SIRET].<br>Adresse : [adresse postale de l\'atelier ou du siège].<br>Contact : ' ~ marque.email|e ~ ' · [numéro de téléphone, facultatif].<br>[TVA : « TVA non applicable, article 293 B du CGI » ou numéro de TVA intracommunautaire.]') }}</p>
+
+      <h2 class="h3">{{ fc('mentions.publication-titre', 'Direction de la publication') }}</h2>
+      <p>{{ fc('mentions.publication-texte', 'Le directeur de la publication est ' ~ marque.artiste|e ~ ', en qualité d\'éditeur du site.') }}</p>
+
+      <h2 class="h3">{{ fc('mentions.hebergement-titre', 'Hébergement') }}</h2>
+      <p>{{ fc('mentions.hebergement-texte', 'Le site est hébergé par [nom de l\'hébergeur], [adresse postale], [numéro de téléphone].') }}</p>
+      <p>{{ fc('mentions.cloudflare-texte', 'Pour sa sécurité et la rapidité d\'affichage, le trafic du site transite par les services de Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, États-Unis).') }}</p>
+
+      <h2 class="h3">{{ fc('mentions.nature-titre', 'Nature du site') }}</h2>
+      <p>{{ fc('mentions.nature-texte', 'Ce site présente les œuvres de l\'artiste et permet d\'entrer en contact avec elle. <strong>Aucune vente et aucun paiement n\'ont lieu sur le site</strong> : voir les conditions de vente.') }}</p>
+
+      <h2 class="h3">{{ fc('mentions.pi-titre', 'Propriété intellectuelle') }}</h2>
+      <p>{{ fc('mentions.pi-texte', 'Les œuvres, photographies, textes, images et vidéos présentés sur ce site sont protégés par le droit d\'auteur (Code de la propriété intellectuelle) et appartiennent à ' ~ marque.artiste|e ~ ' ou à leurs auteurs respectifs. Toute reproduction, représentation, adaptation ou diffusion, totale ou partielle, par quelque procédé que ce soit, est interdite sans autorisation écrite préalable.<br>Le fait d\'acquérir une œuvre physique ne transfère pas les droits de reproduction qui lui sont attachés.') }}</p>
+
+      <h2 class="h3">{{ fc('mentions.responsabilite-titre', 'Responsabilité') }}</h2>
+      <p>{{ fc('mentions.responsabilite-texte', 'L\'éditeur s\'efforce de fournir des informations exactes et à jour, sans pouvoir garantir l\'absence d\'erreur ou d\'omission. Les œuvres sont photographiées avec soin, mais les couleurs, les reflets et la profondeur de la résine peuvent différer à l\'écran de la réalité. Le site peut contenir des liens vers des sites tiers (réseaux sociaux notamment), dont l\'éditeur n\'est pas responsable du contenu.') }}</p>
+
+      <h2 class="h3">{{ fc('mentions.donnees-titre', 'Données personnelles') }}</h2>
+      <p>{{ fc('mentions.donnees-responsable', '<strong>Responsable du traitement</strong> : ' ~ marque.artiste|e ~ ', éditeur du site (coordonnées ci-dessus). Les données ne sont ni vendues, ni cédées, ni utilisées à d\'autres fins que celles décrites ici.') }}</p>
+      <p>{{ fc('mentions.donnees-collecte', '<strong>Données recueillies et finalités</strong><br>• Formulaires de contact et de création sur commande : nom, adresse e-mail, message et, pour une commande, les précisions que vous choisissez de donner (pièce, dimensions, budget…). Elles servent uniquement à répondre à votre demande.<br>• Lettre de l\'atelier : adresse e-mail, pour vous envoyer des nouvelles de l\'atelier, après confirmation de votre inscription par un lien reçu par e-mail.<br>• Sécurité : votre adresse IP est utilisée pour limiter les envois abusifs et les tentatives de connexion, et figure dans les journaux techniques du serveur.') }}</p>
+      <p>{{ fc('mentions.donnees-base-duree', '<strong>Base légale et durée de conservation</strong><br>• Contact et commandes : mesures précontractuelles et intérêt légitime à répondre aux demandes ; les messages sont conservés trois ans après le dernier échange.<br>• Lettre de l\'atelier : votre consentement ; l\'adresse est conservée jusqu\'à votre désinscription.<br>• Journaux techniques : intérêt légitime de sécurité et obligation légale de l\'hébergeur ; conservation d\'au plus douze mois.') }}</p>
+      <p>{{ fc('mentions.donnees-destinataires', '<strong>Destinataires</strong> : les données sont réservées à l\'éditeur. Elles sont traitées pour son compte par l\'hébergeur, par le prestataire d\'envoi des e-mails et par Cloudflare, qui peut les traiter hors de l\'Union européenne dans le cadre des garanties prévues par le RGPD.') }}</p>
+      <p>{{ fc('mentions.donnees-droits', '<strong>Vos droits</strong> : vous pouvez accéder à vos données, les faire rectifier ou effacer, en demander la limitation ou la portabilité, vous opposer à leur traitement et retirer votre consentement à tout moment, en écrivant à ' ~ marque.email|e ~ '. Vous pouvez vous désinscrire de la lettre à tout moment grâce au lien présent dans chaque envoi. En cas de difficulté, vous pouvez introduire une réclamation auprès de la CNIL (cnil.fr).') }}</p>
+
+      <h2 class="h3">{{ fc('mentions.cookies-titre', 'Cookies') }}</h2>
+      <p>{{ fc('mentions.cookies-texte', 'Ce site n\'utilise <strong>aucun cookie publicitaire, de mesure d\'audience ou de suivi</strong>. Il dépose uniquement des cookies strictement nécessaires à son fonctionnement (par exemple la protection des formulaires contre les envois frauduleux, ou la session de l\'administratrice). Ces cookies sont exemptés de consentement : c\'est pourquoi aucun bandeau ne vous est présenté.') }}</p>
+
+      <h2 class="h3">{{ fc('mentions.droit-titre', 'Droit applicable') }}</h2>
+      <p>{{ fc('mentions.droit-texte', 'Les présentes mentions sont régies par le droit français. Pour les litiges liés à la vente d\'une œuvre, voir les conditions de vente.') }}</p>
+
+      <p class="doux" style="margin-top:2.4rem">{{ fc('mentions.maj', 'Dernière mise à jour : décembre 2026.') }}</p>
     </div>
   </section>
 {% endblock %}

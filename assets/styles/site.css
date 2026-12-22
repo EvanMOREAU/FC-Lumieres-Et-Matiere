@@ -254,6 +254,18 @@ em.or,
   max-width: 860px;
 }
 
+/* Pages de texte juridique (mentions légales, conditions de vente) */
+.texte-legal h2 {
+  margin-top: 2.6rem;
+}
+.texte-legal h2:first-child {
+  margin-top: 0;
+}
+.texte-legal p {
+  max-width: 70ch;
+  line-height: 1.75;
+}
+
 .section {
   padding-block: var(--section);
 }

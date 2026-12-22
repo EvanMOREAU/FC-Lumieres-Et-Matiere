@@ -1,17 +1,57 @@
 {% extends 'base.html.twig' %}
 {% block title %}Conditions de vente — {{ marque.nom }}{% endblock %}
+{% block description %}Conditions de vente de {{ marque.nom }} : le site met en relation l'acheteur et l'artiste, la vente et le paiement se font directement avec elle, hors du site.{% endblock %}
 
 {% block body %}
+  {# Les crochets [ ] signalent les informations à compléter : clic sur le texte en mode édition (?fc_edit=1). #}
   <header class="page-tete">
     <div class="wrap wrap--etroit">
       <p class="eyebrow">{{ fc('conditions.rubrique', 'Informations') }}</p>
       <h1>{{ fc('conditions.titre', 'Conditions de vente') }}</h1>
-      <p class="lead doux">{{ fc('conditions.intro', '[Texte à rédiger et à faire valider avant la mise en ligne.]') }}</p>
+      <p class="lead doux">{{ fc('conditions.intro', 'Ici, on ne paie pas en ligne : le site vous met en relation avec l\'artiste, et c\'est avec elle que vous concluez la vente.') }}</p>
     </div>
   </header>
   <section class="section">
-    <div class="wrap wrap--etroit">
-      <p>{{ fc('conditions.texte', 'Cliquez ici pour écrire ce texte. Les retours à la ligne sont conservés.') }}</p>
+    <div class="wrap wrap--etroit texte-legal">
+
+      <h2 class="h3">{{ fc('conditions.article1-titre', '1. Rôle du site') }}</h2>
+      <p>{{ fc('conditions.article1-texte', 'Le site ' ~ marque.nom|e ~ ' est une vitrine : il présente les œuvres de ' ~ marque.artiste|e ~ ' (ci-après « l\'artiste ») et permet à un visiteur (« l\'acheteur ») de la contacter. <strong>Aucune vente ne se conclut sur le site et aucun paiement n\'y est possible.</strong> Il n\'existe ni panier, ni commande en ligne, ni compte client.') }}</p>
+      <p>{{ fc('conditions.article1-vendeur', 'Le vendeur est l\'artiste elle-même : ' ~ marque.artiste|e ~ ', [statut], SIRET [numéro SIRET], [adresse postale]. Contact : ' ~ marque.email|e ~ '.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article2-titre', '2. Comment se conclut une vente') }}</h2>
+      <p>{{ fc('conditions.article2-texte', 'L\'acheteur écrit à l\'artiste depuis la page d\'une œuvre ou depuis le formulaire de contact, ou lui demande une création sur commande. Il échange ensuite directement avec elle, par e-mail, par téléphone ou lors d\'une rencontre à l\'atelier ou en exposition.<br>La vente est conclue <strong>uniquement lorsque l\'acheteur et l\'artiste se sont mis d\'accord</strong> sur l\'œuvre, le prix, les modalités de paiement et de remise, et que l\'artiste a confirmé cet accord (par écrit, par devis signé ou par facture). Un message envoyé par le formulaire ne constitue ni une commande, ni une réservation.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article3-titre', '3. Œuvres et prix affichés') }}</h2>
+      <p>{{ fc('conditions.article3-texte', 'Chaque œuvre est une pièce unique, réalisée à la main. Les prix affichés sont indiqués en euros, [toutes taxes comprises / TVA non applicable, article 293 B du CGI] et sont donnés à titre indicatif tant que la vente n\'est pas conclue. Ils n\'incluent pas la livraison, qui fait l\'objet d\'un accord distinct.<br>Le statut « disponible » reflète la situation au moment de la mise à jour du site : une œuvre peut avoir été vendue entre-temps, et seule la confirmation de l\'artiste fait foi. Les photographies sont aussi fidèles que possible ; les couleurs, reflets et effets de profondeur de la résine peuvent légèrement varier selon l\'écran et la lumière.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article4-titre', '4. Créations sur commande') }}</h2>
+      <p>{{ fc('conditions.article4-texte', 'Pour une création sur commande, l\'artiste propose une esquisse et un devis détaillé (dimensions, palette, matériaux, prix, délai estimé). La commande n\'est ferme qu\'après acceptation écrite du devis par l\'acheteur ; un acompte peut alors être convenu. Le résultat étant une œuvre artisanale, de légères différences avec l\'esquisse peuvent apparaître, la résine étant une matière vivante. Les délais indiqués (en général trois à six semaines) sont donnés à titre indicatif.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article5-titre', '5. Paiement') }}</h2>
+      <p>{{ fc('conditions.article5-texte', 'Le paiement n\'a jamais lieu sur ce site. Il est réglé directement à l\'artiste, selon les modalités convenues avec elle : en général en main propre à l\'atelier ou en exposition, ou par un autre moyen accepté par l\'artiste (virement, chèque…). La propriété de l\'œuvre est transférée à l\'acheteur après paiement intégral du prix. Une facture ou un reçu est remis sur demande.<br>Le site ne reçoit, ne conserve et ne traite aucune donnée bancaire. Ne communiquez jamais vos coordonnées bancaires par le formulaire du site.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article6-titre', '6. Remise et livraison') }}</h2>
+      <p>{{ fc('conditions.article6-texte', 'L\'œuvre peut être remise en main propre à l\'atelier ou lors d\'une exposition, ou expédiée avec un emballage adapté, en France et en Europe. Les frais, le transporteur et le délai sont convenus avec l\'artiste avant la vente. Chaque œuvre est signée et accompagnée d\'un certificat d\'authenticité et d\'une fiche d\'entretien.<br>En cas d\'expédition, l\'acheteur vérifie l\'état du colis à réception et signale à l\'artiste, dans les meilleurs délais, toute avarie, en émettant des réserves précises auprès du transporteur.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article7-titre', '7. Droit de rétractation') }}</h2>
+      <p>{{ fc('conditions.article7-texte', 'Lorsque la vente est conclue à distance (par exemple par e-mail ou par téléphone, sans que l\'acheteur ait vu l\'œuvre en personne) et que l\'acheteur est un consommateur, il dispose de <strong>14 jours</strong> à compter de la réception de l\'œuvre pour se rétracter, sans avoir à se justifier, en le notifiant clairement à l\'artiste (par e-mail à ' ~ marque.email|e ~ '). Il renvoie l\'œuvre, en bon état et protégée, dans les 14 jours suivant sa notification ; les frais de retour sont à sa charge, et l\'artiste le rembourse dans les 14 jours suivant la récupération de l\'œuvre.<br>Ce droit ne s\'applique pas aux œuvres réalisées sur commande selon les spécifications de l\'acheteur ou nettement personnalisées, ni aux ventes conclues en présence physique de l\'artiste (à l\'atelier, en exposition ou lors d\'un salon).') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article8-titre', '8. Garanties légales') }}</h2>
+      <p>{{ fc('conditions.article8-texte', 'L\'artiste est tenue des garanties légales : garantie de conformité (articles L.217-3 et suivants du Code de la consommation) et garantie des vices cachés (articles 1641 et suivants du Code civil). L\'acheteur peut se faire reprendre, échanger ou rembourser une œuvre non conforme ou affectée d\'un défaut caché, en contactant l\'artiste. Ces garanties ne couvrent pas l\'usure normale, ni les dégradations dues à un choc, à une exposition prolongée en plein soleil ou à un entretien inadapté, contraire à la fiche d\'entretien fournie.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article9-titre', '9. Responsabilité du site') }}</h2>
+      <p>{{ fc('conditions.article9-texte', 'Le site n\'est pas partie à la vente. Les engagements pris entre l\'acheteur et l\'artiste (prix, délais, livraison, paiement) relèvent de leur seul accord. L\'éditeur ne peut être tenu responsable d\'une indisponibilité temporaire du site ni des erreurs de présentation involontaires.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article10-titre', '10. Réclamations et médiation') }}</h2>
+      <p>{{ fc('conditions.article10-texte', 'Pour toute réclamation, écrivez d\'abord à l\'artiste (' ~ marque.email|e ~ ') : la plupart des difficultés se règlent à l\'amiable. À défaut, l\'acheteur consommateur peut recourir gratuitement à un médiateur de la consommation : [nom et coordonnées du médiateur, site internet]. Il peut aussi utiliser la plateforme européenne de règlement en ligne des litiges.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article11-titre', '11. Données personnelles') }}</h2>
+      <p>{{ fc('conditions.article11-texte', 'Les informations que vous transmettez à l\'artiste sont utilisées pour répondre à votre demande et, le cas échéant, établir la vente. Leur traitement et vos droits sont décrits dans les mentions légales.') }}</p>
+
+      <h2 class="h3">{{ fc('conditions.article12-titre', '12. Droit applicable') }}</h2>
+      <p>{{ fc('conditions.article12-texte', 'Les présentes conditions sont soumises au droit français. En cas de litige non résolu à l\'amiable, les tribunaux français sont compétents, sans préjudice des règles protectrices dont bénéficie le consommateur, notamment le droit de saisir le tribunal de son domicile.') }}</p>
+
+      <p class="doux" style="margin-top:2.4rem">{{ fc('conditions.maj', 'Dernière mise à jour : décembre 2026.') }}</p>
     </div>
   </section>
 {% endblock %}
